@@ -1,8 +1,9 @@
-# Costruisce installer\G-Controller-<versione>.msi a ogni push, con lo stesso
-# installer\build-msi.cmd che si usa in locale. La versione è quella di
+# A ogni push: le prove (fmt, clippy, cargo test come nel README) e, se passano,
+# installer\G-Controller-<versione>.msi, con lo stesso installer\build-msi.cmd che
+# si usa in locale. La versione è quella di
 # crates\gc-app\Cargo.toml. L'MSI si scarica dalla pagina dell'esecuzione
 # (Actions → l'esecuzione → Artifacts).
-name: Build MSI
+name: Prove e MSI
 
 on:
   push:
@@ -13,7 +14,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  prove:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust stable (x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+          components: rustfmt, clippy
+
+      - name: Cache di cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: prove
+
+      - name: Formattazione
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -j 4 -- -D warnings
+
+      - name: Prove gc-core
+        run: cargo test -p gc-core --locked -j 4
+
+      - name: Prove gc-pad
+        run: cargo test -p gc-pad --locked -j 4
+
+      - name: Prove gc-app
+        run: cargo test -p gc-app --locked -j 4
+
   msi:
+    needs: prove
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -26,6 +60,8 @@ jobs:
 
       - name: Cache di cargo
         uses: Swatinem/rust-cache@v2
+        with:
+          key: msi
 
       - uses: actions/setup-python@v5
         with:

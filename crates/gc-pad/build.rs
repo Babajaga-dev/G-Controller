@@ -38,17 +38,23 @@ fn main() {
     println!("cargo:rerun-if-changed={}", dll.display());
     println!("cargo:rerun-if-changed={}", lib.display());
 
-    // OUT_DIR è <profilo>/build/gc-pad-<impronta>/out: il profilo sta tre livelli sopra.
+    // OUT_DIR è <profilo>/build/gc-pad-<impronta>/out (o, con le versioni più nuove
+    // di cargo, <profilo>/build/gc-pad/<impronta>/out): il profilo è la cartella che
+    // contiene `build`.
     let out = PathBuf::from(env::var_os("OUT_DIR").expect("cargo dà sempre OUT_DIR"));
     let profile = out
         .ancestors()
-        .nth(3)
-        .expect("OUT_DIR sta sotto la cartella del profilo");
+        .find(|d| d.file_name().is_some_and(|n| n == "build"))
+        .and_then(|d| d.parent())
+        .expect("OUT_DIR sta sotto <profilo>/build");
     for dir in [
         profile.to_path_buf(),
         profile.join("deps"),
         profile.join("examples"),
     ] {
+        // In una costruzione da zero `deps` ed `examples` possono non esserci ancora.
+        fs::create_dir_all(&dir)
+            .unwrap_or_else(|e| panic!("{} non creata: {e}", dir.display()));
         let dest = dir.join("SDL3.dll");
         let identical = dll_copy::same_bytes(&dll, &dest).unwrap_or_else(|e| {
             panic!(
