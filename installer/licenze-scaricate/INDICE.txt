@@ -1,0 +1,48 @@
+Testi di licenza scaricati il 01/12/2026 (permesso del proprietario) per i crate
+il cui pacchetto locale non li contiene. Solo file di licenza, dal repository che
+il crate dichiara, al commit da cui è stato pubblicato (.cargo_vcs_info.json del
+pacchetto) o, se quel commit non è sul repository, al tag della versione.
+Per ecolor, egui, egui-wgpu, egui-winit, egui_glow, emath, epaint ed
+epaint_default_fonts il commit 7c0b40402271e8d40cda69f87cf3c2617c2e4382 non è su
+github.com/emilk/egui: i testi vengono dal tag 0.37.0.
+Controllo: il testo è quello della licenza dichiarata dal crate.
+
+crate	file	URL	data	controllo
+accesskit-0.25.2	LICENSE-MIT	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-MIT	2026-12-01	ok, testo MIT
+accesskit-0.25.2	LICENSE-APACHE	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+accesskit_consumer-0.39.2	LICENSE-MIT	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-MIT	2026-12-01	ok, testo MIT
+accesskit_consumer-0.39.2	LICENSE-APACHE	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+accesskit_windows-0.35.2	LICENSE-MIT	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-MIT	2026-12-01	ok, testo MIT
+accesskit_windows-0.35.2	LICENSE-APACHE	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+accesskit_winit-0.34.2	LICENSE-MIT	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-MIT	2026-12-01	escluso: il crate dichiara solo Apache-2.0
+accesskit_winit-0.34.2	LICENSE-APACHE	https://raw.githubusercontent.com/AccessKit/accesskit/f3026222559c7f5f46d8f25cb7404de68eb149f0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+clipboard-win-5.4.3	LICENSE	https://raw.githubusercontent.com/DoumanAsh/clipboard-win/ed27008ae5d1f10cfbb266de039f0fb35fd05a56/LICENSE	2026-12-01	ok, testo BSL-1.0
+ecolor-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+ecolor-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+eframe-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/3c6eb8261c3293ad9c7ea1ed58487e038860ebef/LICENSE-MIT	2026-12-01	ok, testo MIT
+eframe-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/3c6eb8261c3293ad9c7ea1ed58487e038860ebef/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+egui-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+egui-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+egui-wgpu-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+egui-wgpu-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+egui-winit-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+egui-winit-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+egui_glow-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+egui_glow-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+egui_system_font_provider-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/3c6eb8261c3293ad9c7ea1ed58487e038860ebef/LICENSE-MIT	2026-12-01	ok, testo MIT
+egui_system_font_provider-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/3c6eb8261c3293ad9c7ea1ed58487e038860ebef/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+emath-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+emath-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+epaint-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+epaint-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+epaint_default_fonts-0.37.0	LICENSE-MIT	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-MIT	2026-12-01	ok, testo MIT
+epaint_default_fonts-0.37.0	LICENSE-APACHE	https://raw.githubusercontent.com/emilk/egui/0.37.0/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+mavlink-0.21.0	LICENSE-MIT	https://raw.githubusercontent.com/mavlink/rust-mavlink/19795337a9c9634b2bebd4100cf5c10f56d340f5/LICENSE-MIT	2026-12-01	ok, testo MIT
+mavlink-0.21.0	LICENSE-APACHE	https://raw.githubusercontent.com/mavlink/rust-mavlink/19795337a9c9634b2bebd4100cf5c10f56d340f5/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+mavlink-bindgen-0.21.0	LICENSE-MIT	https://raw.githubusercontent.com/mavlink/rust-mavlink/19795337a9c9634b2bebd4100cf5c10f56d340f5/LICENSE-MIT	2026-12-01	ok, testo MIT
+mavlink-bindgen-0.21.0	LICENSE-APACHE	https://raw.githubusercontent.com/mavlink/rust-mavlink/19795337a9c9634b2bebd4100cf5c10f56d340f5/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+mavlink-core-0.21.0	LICENSE-MIT	https://raw.githubusercontent.com/mavlink/rust-mavlink/19795337a9c9634b2bebd4100cf5c10f56d340f5/LICENSE-MIT	2026-12-01	ok, testo MIT
+mavlink-core-0.21.0	LICENSE-APACHE	https://raw.githubusercontent.com/mavlink/rust-mavlink/19795337a9c9634b2bebd4100cf5c10f56d340f5/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+profiling-1.0.18	LICENSE-MIT	https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-MIT	2026-12-01	ok, testo MIT
+profiling-1.0.18	LICENSE-APACHE	https://raw.githubusercontent.com/aclysma/profiling/8271551172eb6fa4cba47369aedd93790c623df9/LICENSE-APACHE	2026-12-01	ok, testo Apache-2.0
+spirv-0.4.0+sdk-1.4.341.0	LICENSE	https://raw.githubusercontent.com/gfx-rs/rspirv/8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4/LICENSE	2026-12-01	ok, testo Apache-2.0

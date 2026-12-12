@@ -1,0 +1,11 @@
+[workspace]
+members = ["crates/gc-core", "crates/gc-app", "crates/gc-pad"]
+resolver = "2"
+
+# Le dipendenze si compilano ottimizzate anche nelle prove (si ricompilano solo a
+# freddo): le prove che fanno girare egui, la fisica e i codec MAVLink vanno molto
+# più veloci. Il nostro codice resta nel profilo dev normale, con i controlli di
+# overflow e i debug_assert, ed è quello che le prove provano.
+[profile.dev.package."*"]
+opt-level = 2
+debug = "line-tables-only"

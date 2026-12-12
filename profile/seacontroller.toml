@@ -1,0 +1,686 @@
+# Profilo della scheda FC_RPi3 · SeaController.
+# Valori dalla spec (Analisi telaio §2bis), dai rapporti delle prove, dai documenti
+# del 01/12 e dalle scelte dell'utente: ogni voce cita la sua fonte.
+# Il significato dei numeri è quello dei metadati (apm.pdef.json).
+
+[board]
+name = "FC_RPi3 · SeaController"
+frame = "Quad X F450"
+battery = "LiPo 3S 5000 mAh"
+current_note = "Il sensore di corrente vede solo il ramo della FC: gli ESC hanno un XT60 a parte (Report_Prove_FC_RPi3.md, 01/12)"
+
+[airframe]
+prop_in = 10.0
+cells = 3
+chemistry = "LiPo"
+source = "Analisi_Telaio_F450.md §2bis (eliche 1045, LiPo 3S)"
+
+[[sensor]]
+key = "imu0"
+label = "IMU 1"
+chip = "ICM-45686"
+source = "RAW_IMU"
+
+[[sensor]]
+key = "imu1"
+label = "IMU 2"
+chip = "LSM6DSV16X"
+source = "SCALED_IMU2"
+
+[[sensor]]
+key = "baro1"
+label = "Barometro 2"
+chip = "BMP581"
+source = "SCALED_PRESSURE2"
+note = "BARO_PRIMARY 1 = BMP581 primario; ordine letto in Report_Sensori §3 (BARO1 = MS5611, BARO2 = BMP581); confermato dal proprietario il 01/12"
+
+[[sensor]]
+key = "baro0"
+label = "Barometro 1"
+chip = "MS5611"
+source = "SCALED_PRESSURE"
+
+[[sensor]]
+key = "mag0"
+label = "Bussola"
+chip = "IST8310"
+source = "RAW_IMU"
+
+[[sensor]]
+key = "gps0"
+label = "GPS"
+chip = "NEO-M9N"
+source = "GPS_RAW_INT"
+
+# --- Geometria dei sensori ---
+
+# Offset dei sensori dal punto O = centro della piastra blu del case, alla quota
+# della faccia superiore della FC (X avanti, Y destra, Z giù, in cm). La pagina
+# Telaio li somma alla posizione di O rispetto al baricentro.
+[sensor_offsets]
+source = "Altium FC_Schematics/FC_Board_Manual.PcbDoc, lato TOP (mm): U10 ICM-45686 in (48,9; 10,6), U15 LSM6DSV16X in (4,6; 18,0), ANT1 patch Taoglas in (41,4; -11,0); montaggio Meccanics/Versione2.0/Case_FC/genera_case_fc.py v4, scheda girata di 180 gradi (AHRS_ORIENTATION 4): X avanti = 43,53 - xb, Y destra = yb + 0,22 (mm dal centro della piastra). Z: 0,4 mm il centro del chip LGA, circa 3,5 mm il centro di fase della patch"
+imu1 = [-0.54, 1.08, -0.04]
+imu2 = [3.89, 1.82, -0.04]
+gnss = [0.21, -1.08, -0.35]
+
+# --- Batteria ---
+
+[[recommended]]
+param = "BATT_MONITOR"
+value = 4
+why = "Monitor di tensione e corrente analogico"
+source = "Report_Sensori_FC_RPi3.md"
+
+[[recommended]]
+param = "BATT_CAPACITY"
+value = 5000
+why = "Capacità della LiPo 3S in mAh"
+source = "Analisi telaio §2bis"
+
+[[recommended]]
+param = "BATT_ARM_VOLT"
+value = 11.3
+why = "Circa 3,77 V per cella su una LiPo 3S: sotto questa tensione non si arma"
+source = "scelta dell'utente del 01/12; Analisi_Telaio_F450.md tabella §2bis (11,3), Report_Prove_FC_RPi3.md 29/11 (provato a 11,4)"
+
+[[recommended]]
+param = "BATT_LOW_VOLT"
+value = 10.5
+why = "3,5 V per cella su una LiPo 3S"
+source = "Analisi telaio §2bis"
+
+[[recommended]]
+param = "BATT_CRT_VOLT"
+value = 10.2
+why = "3,4 V per cella su una LiPo 3S"
+source = "Analisi telaio §2bis"
+
+[[recommended]]
+param = "BATT_FS_LOW_ACT"
+value = 2
+why = "Con batteria scarica: rientro e atterraggio (RTL)"
+source = "Report_Prove_FC_RPi3.md 29/11"
+
+[[recommended]]
+param = "BATT_FS_CRT_ACT"
+value = 1
+why = "Con batteria critica: atterraggio (Land)"
+source = "Report_Prove_FC_RPi3.md 29/11"
+
+[[recommended]]
+param = "MOT_BAT_VOLT_MAX"
+value = 12.6
+why = "4,2 V per cella: LiPo 3S carica"
+source = "Analisi telaio §2bis"
+
+[[recommended]]
+param = "MOT_BAT_VOLT_MIN"
+value = 9.9
+why = "3,3 V per cella: LiPo 3S scarica"
+source = "Analisi telaio §2bis"
+
+# --- Telaio e uscite ---
+
+[[recommended]]
+param = "FRAME_CLASS"
+value = 1
+why = "Quadricottero"
+source = "Analisi telaio §2bis"
+
+[[recommended]]
+param = "FRAME_TYPE"
+value = 1
+why = "Configurazione a X (F450)"
+source = "Analisi telaio §2bis"
+
+[[recommended]]
+param = "AHRS_ORIENTATION"
+value = 4
+why = "Yaw180: freccia J5 della scheda verso la coda"
+source = "Calibrazione_Bussola_Accelerometri.md, 01/12"
+
+[[recommended]]
+param = "MOT_PWM_TYPE"
+value = 2
+why = "Uscite ESC OneShot125"
+source = "Report_Prove_FC_RPi3.md 29/11; Calibrazione_ESC.md"
+
+[[recommended]]
+param = "RC_SPEED"
+value = 1600
+why = "Nessun servo sul PCA9685: 1600 porta il chip al massimo, 1587 Hz reali, per gli ESC OneShot125; oltre i 50-490 dei metadati"
+source = "Prestazioni_FC_RPi3.md §4, 29/11"
+
+# --- Sensori ---
+
+[[recommended]]
+param = "BARO_PRIMARY"
+value = 1
+why = "Barometro primario: il secondo (2ndBaro); dai DEVID letti in Report_Sensori §3 è il BMP581"
+source = "Report_Sensori_FC_RPi3.md §3"
+
+[[recommended]]
+param = "INS_GYRO_RATE"
+value = 1
+why = "Giroscopi a campionamento veloce, 2 kHz (l'ICM-45686 lavora a 3,2 kHz)"
+source = "Report_Prove_FC_RPi3.md, 18/11"
+
+[[recommended]]
+param = "GPS1_RATE_MS"
+value = 100
+why = "Aggiornamento del GPS a 10 Hz"
+source = "Report_Prove_FC_RPi3.md, 19/11"
+
+# --- Failsafe ---
+
+[[recommended]]
+param = "FS_THR_ENABLE"
+value = 1
+why = "Failsafe radio attivo: rientro (RTL), Land se l'RTL non è possibile"
+source = "Joypad_Sicurezza.md"
+
+[[recommended]]
+param = "FS_EKF_ACTION"
+value = 1
+why = "Failsafe EKF: atterraggio (Land) se il modo usa la posizione"
+source = "scelta del profilo"
+
+# --- Joypad e modi di volo ---
+# Dalla tabella «Parametri della scheda proposti» della spec del joypad; i valori
+# di fabbrica sono quelli del codice di ArduCopter.
+
+[[recommended]]
+param = "MAV_GCS_SYSID"
+value = 255
+why = "Il controllo manuale passa solo da questo sysid"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "MAV_GCS_SYSID_HI"
+value = 0
+why = "Nessun intervallo di sysid"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC_OVERRIDE_TIME"
+value = 3
+why = "Mai 0: 0 spegne gli override"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC_FS_TIMEOUT"
+value = 1
+why = "Timer del failsafe radio, in s; 1,5-2 s solo se le misure lo chiedono"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC_OPTIONS"
+value = 33
+why = "Bit 0 acceso: ignora la ricevente; bit 1, 6 e 14 spenti: tiene gli override e il controllo delle levette neutre"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC_PROTOCOLS"
+value = 0
+why = "Nessun protocollo di ricevente"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "FLTMODE_CH"
+value = 0
+why = "Nessun modo dai canali"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC1_MIN"
+value = 1100
+why = "Estremo basso del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC2_MIN"
+value = 1100
+why = "Estremo basso del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC3_MIN"
+value = 1100
+why = "Estremo basso del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC4_MIN"
+value = 1100
+why = "Estremo basso del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC1_MAX"
+value = 1900
+why = "Estremo alto del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC2_MAX"
+value = 1900
+why = "Estremo alto del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC3_MAX"
+value = 1900
+why = "Estremo alto del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC4_MAX"
+value = 1900
+why = "Estremo alto del canale: mai calibrare con il joypad"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC1_TRIM"
+value = 1500
+why = "TRIM a metà fra MIN e MAX"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC2_TRIM"
+value = 1500
+why = "TRIM a metà fra MIN e MAX"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC3_TRIM"
+value = 1500
+why = "TRIM a metà fra MIN e MAX"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC4_TRIM"
+value = 1500
+why = "TRIM a metà fra MIN e MAX"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC1_REVERSED"
+value = 0
+why = "Nessun canale rovesciato"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC2_REVERSED"
+value = 0
+why = "Nessun canale rovesciato"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC3_REVERSED"
+value = 0
+why = "Nessun canale rovesciato"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC4_REVERSED"
+value = 0
+why = "Nessun canale rovesciato"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC1_OPTION"
+value = 0
+why = "Niente funzioni sui canali dei comandi"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC2_OPTION"
+value = 0
+why = "Niente funzioni sui canali dei comandi"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC3_OPTION"
+value = 0
+why = "Niente funzioni sui canali dei comandi"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RC4_OPTION"
+value = 0
+why = "Niente funzioni sui canali dei comandi"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RCMAP_ROLL"
+value = 1
+why = "Rollio sul canale 1, dove lo mette MANUAL_CONTROL"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RCMAP_PITCH"
+value = 2
+why = "Beccheggio sul canale 2, dove lo mette MANUAL_CONTROL"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RCMAP_THROTTLE"
+value = 3
+why = "Gas sul canale 3, dove lo mette MANUAL_CONTROL"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "RCMAP_YAW"
+value = 4
+why = "Imbardata sul canale 4, dove lo mette MANUAL_CONTROL"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "ARMING_SKIPCHK"
+value = 0
+why = "Nessun controllo saltato"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "ARMING_RUDDER"
+value = 0
+why = "Nessun armamento o disarmo con la levetta dell'imbardata, che con il joypad è l'override di MANUAL_CONTROL"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "FS_THR_VALUE"
+value = 975
+why = "Almeno 910 µs e sotto RC3_MIN − 10 µs: con la discesa piena del joypad (gas a RC3_MIN) il failsafe non scatta mai"
+source = "Joypad_Sicurezza.md · da verificare"
+kind = "da_verificare"
+verify = true
+
+[[recommended]]
+param = "FS_GCS_ENABLE"
+value = 1
+why = "RTL, la stessa azione di FS_THR_ENABLE (con un altro numero)"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "FS_GCS_TIMEOUT"
+value = 5
+why = "In s: agisce dopo il failsafe radio"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "FS_OPTIONS"
+value = 8
+why = "Bit 4 spento, bit 3 acceso: continua un atterraggio in corso"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "PILOT_THR_BHV"
+value = 1
+why = "Gas a molla: arma e disarma con la levetta al centro"
+source = "Joypad_Sicurezza.md"
+kind = "sicurezza"
+
+[[recommended]]
+param = "THR_DZ"
+value = 100
+why = "Zona morta del gas, compensata da G-Controller"
+source = "Joypad_Sicurezza.md"
+kind = "nessuno"
+
+[[recommended]]
+param = "PILOT_SPD_UP"
+value = 1.5
+why = "Velocità di salita in m/s: primi voli"
+source = "Joypad_Sicurezza.md · scelta della procedura"
+kind = "procedura"
+
+[[recommended]]
+param = "PILOT_SPD_DN"
+value = 1.0
+why = "Velocità di discesa in m/s: primi voli"
+source = "Joypad_Sicurezza.md · scelta della procedura"
+kind = "procedura"
+
+[[recommended]]
+param = "LOIT_SPEED_MS"
+value = 5
+why = "Velocità in Loiter in m/s: portata del Wi-Fi"
+source = "Joypad_Sicurezza.md · scelta della procedura"
+kind = "procedura"
+
+[[recommended]]
+param = "PILOT_TKO_ALT_M"
+value = 1.5
+why = "Quota del decollo in m: decollo ripetibile"
+source = "Joypad_Sicurezza.md · scelta della procedura"
+kind = "procedura"
+
+# Il recinto: proposto dal pannello del pezzo «Failsafe», giudicato da nessun pezzo.
+
+[[recommended]]
+param = "FENCE_ENABLE"
+value = 1
+why = "Recinto acceso"
+source = "Mission Planner, impostazioni suggerite (ConfigInitialParams.cs) · da verificare"
+verify = true
+
+[[recommended]]
+param = "FENCE_TYPE"
+value = 7
+why = "Quota massima, cerchio attorno a casa e poligoni (bit 0, 1 e 2)"
+source = "Mission Planner, impostazioni suggerite (ConfigInitialParams.cs) · da verificare"
+verify = true
+
+[[recommended]]
+param = "FENCE_ACTION"
+value = 3
+why = "Al superamento del recinto rientra con SmartRTL, altrimenti RTL, altrimenti atterra"
+source = "Mission Planner, impostazioni suggerite (ConfigInitialParams.cs) · da verificare"
+verify = true
+
+[[recommended]]
+param = "FENCE_ALT_MAX"
+value = 120
+why = "Quota massima del recinto in m"
+source = "Mission Planner, impostazioni suggerite (ConfigInitialParams.cs) · da verificare"
+verify = true
+
+[[recommended]]
+param = "FENCE_RADIUS"
+value = 150
+why = "Raggio del recinto attorno a casa in m"
+source = "Mission Planner, impostazioni suggerite (ConfigInitialParams.cs) · da verificare"
+verify = true
+
+# --- Gruppi per il filtro della pagina Parametri ---
+
+[[group]]
+name = "Batteria"
+params = ["BATT_MONITOR", "BATT_CAPACITY", "BATT_ARM_VOLT", "BATT_LOW_VOLT", "BATT_CRT_VOLT", "BATT_FS_LOW_ACT", "BATT_FS_CRT_ACT", "MOT_BAT_VOLT_MAX", "MOT_BAT_VOLT_MIN"]
+
+[[group]]
+name = "Joypad e modi di volo"
+params = ["MAV_GCS_SYSID", "MAV_GCS_SYSID_HI", "RC_OVERRIDE_TIME", "RC_FS_TIMEOUT", "RC_OPTIONS", "RC_PROTOCOLS", "FLTMODE_CH", "RC1_MIN", "RC2_MIN", "RC3_MIN", "RC4_MIN", "RC1_MAX", "RC2_MAX", "RC3_MAX", "RC4_MAX", "RC1_TRIM", "RC2_TRIM", "RC3_TRIM", "RC4_TRIM", "RC1_REVERSED", "RC2_REVERSED", "RC3_REVERSED", "RC4_REVERSED", "RC1_OPTION", "RC2_OPTION", "RC3_OPTION", "RC4_OPTION", "RCMAP_ROLL", "RCMAP_PITCH", "RCMAP_THROTTLE", "RCMAP_YAW", "ARMING_SKIPCHK", "ARMING_RUDDER", "FS_THR_VALUE", "FS_GCS_ENABLE", "FS_GCS_TIMEOUT", "FS_OPTIONS", "PILOT_THR_BHV", "THR_DZ", "PILOT_SPD_UP", "PILOT_SPD_DN", "LOIT_SPEED_MS", "PILOT_TKO_ALT_M"]
+
+[[group]]
+name = "Telaio e verso"
+params = ["FRAME_CLASS", "FRAME_TYPE", "AHRS_ORIENTATION", "INS_POS1_X", "INS_POS1_Y", "INS_POS1_Z", "INS_POS2_X", "INS_POS2_Y", "INS_POS2_Z", "GPS1_POS_X", "GPS1_POS_Y", "GPS1_POS_Z"]
+
+[[group]]
+name = "Failsafe"
+params = ["FS_THR_ENABLE", "FS_THR_VALUE", "FS_EKF_ACTION", "FS_EKF_THRESH", "BATT_FS_LOW_ACT", "BATT_FS_CRT_ACT", "BATT_LOW_TIMER", "BATT_FS_VOLTSRC", "FS_GCS_ENABLE", "FS_GCS_TIMEOUT", "FS_OPTIONS", "RC_FS_TIMEOUT", "FENCE_ENABLE", "FENCE_TYPE", "FENCE_ACTION", "FENCE_ALT_MAX", "FENCE_RADIUS", "FENCE_MARGIN"]
+
+[[group]]
+name = "Parametri iniziali"
+params = ["MOT_THST_EXPO", "INS_GYRO_FILTER", "ATC_RAT_RLL_FLTD", "ATC_RAT_RLL_FLTT", "ATC_RAT_RLL_FLTE", "ATC_RAT_PIT_FLTD", "ATC_RAT_PIT_FLTT", "ATC_RAT_PIT_FLTE", "ATC_RAT_YAW_FLTD", "ATC_RAT_YAW_FLTT", "ATC_RAT_YAW_FLTE", "ATC_ACC_R_MAX", "ATC_ACC_P_MAX", "ATC_ACC_Y_MAX", "INS_ACCEL_FILTER", "ATC_THR_MIX_MAN", "MOT_THST_HOVER"]
+
+[[group]]
+name = "Filtro notch"
+params = ["INS_HNTCH_ENABLE", "INS_HNTCH_MODE", "INS_HNTCH_REF", "INS_HNTCH_FREQ", "INS_HNTCH_BW", "INS_HNTCH_FM_RAT", "INS_HNTCH_ATT", "INS_HNTCH_HMNCS", "INS_HNTCH_OPTS", "INS_HNTCH_ESCMSK", "INS_LOG_BAT_MASK", "INS_LOG_BAT_OPT", "MOT_THST_HOVER", "MOT_HOVER_LEARN"]
+
+# --- I 9 pezzi, nell'ordine di lavoro ---
+
+[[piece]]
+id = "telaio"
+number = 1
+title = "Telaio e verso della scheda"
+short = "Telaio e verso"
+plan_ref = "8.1"
+params = ["FRAME_CLASS", "FRAME_TYPE", "AHRS_ORIENTATION"]
+
+[[piece]]
+id = "accel"
+number = 2
+title = "Accelerometri"
+short = "Accelerometri"
+plan_ref = "9.1"
+
+[[piece]]
+id = "bussola"
+number = 3
+title = "Bussola"
+short = "Bussola"
+plan_ref = "9.2"
+
+[[piece]]
+id = "joypad"
+number = 4
+title = "Joypad e modi di volo"
+short = "Joypad e modi"
+bar_short = "Joypad"
+plan_ref = "9.3"
+params = ["MAV_GCS_SYSID", "MAV_GCS_SYSID_HI", "RC_OVERRIDE_TIME", "RC_FS_TIMEOUT", "RC_OPTIONS", "RC_PROTOCOLS", "FLTMODE_CH", "RC1_MIN", "RC2_MIN", "RC3_MIN", "RC4_MIN", "RC1_MAX", "RC2_MAX", "RC3_MAX", "RC4_MAX", "RC1_TRIM", "RC2_TRIM", "RC3_TRIM", "RC4_TRIM", "RC1_REVERSED", "RC2_REVERSED", "RC3_REVERSED", "RC4_REVERSED", "RC1_OPTION", "RC2_OPTION", "RC3_OPTION", "RC4_OPTION", "RCMAP_ROLL", "RCMAP_PITCH", "RCMAP_THROTTLE", "RCMAP_YAW", "ARMING_SKIPCHK", "ARMING_RUDDER", "FS_THR_VALUE", "FS_GCS_ENABLE", "FS_GCS_TIMEOUT", "FS_OPTIONS", "PILOT_THR_BHV", "THR_DZ", "PILOT_SPD_UP", "PILOT_SPD_DN", "LOIT_SPEED_MS", "PILOT_TKO_ALT_M"]
+
+[[piece]]
+id = "esc"
+number = 5
+title = "ESC e motori"
+short = "ESC e motori"
+plan_ref = "9.4"
+
+[[piece]]
+id = "batteria"
+number = 6
+title = "Batteria"
+short = "Batteria"
+plan_ref = "9.5"
+params = ["BATT_MONITOR", "BATT_CAPACITY", "BATT_ARM_VOLT", "BATT_LOW_VOLT", "BATT_CRT_VOLT", "BATT_FS_LOW_ACT", "BATT_FS_CRT_ACT", "MOT_BAT_VOLT_MAX", "MOT_BAT_VOLT_MIN"]
+
+[[piece]]
+id = "failsafe"
+number = 7
+title = "Failsafe"
+short = "Failsafe"
+plan_ref = "9.6"
+params = ["FS_THR_ENABLE", "FS_EKF_ACTION", "BATT_FS_LOW_ACT", "BATT_FS_CRT_ACT", "FS_GCS_ENABLE", "FS_GCS_TIMEOUT", "FS_OPTIONS", "RC_FS_TIMEOUT"]
+
+[[piece]]
+id = "iniziali"
+number = 8
+title = "Parametri iniziali"
+short = "Parametri iniziali"
+bar_short = "Valori iniziali"
+plan_ref = "11"
+
+[[piece]]
+id = "notch"
+number = 9
+title = "Filtro notch"
+short = "Filtro notch"
+plan_ref = "11.5"
+
+# --- Funzioni ausiliarie per il joypad ---
+# Nessuna voce: la scheda non ha fotocamera, pinza né relè (decisione 16 del piano
+# del joypad). Una voce, per una scheda che ne ha, è fatta così:
+#
+# [[pilot_aux]]
+# function = 9          # il numero della funzione di ArduCopter (RCx_OPTION; 9 è Camera Trigger)
+# label = "Fotocamera"  # il nome sul pulsante
+# position = "High"     # "Low", "Middle" o "High" (param2 0, 1, 2 di MAV_CMD_DO_AUX_FUNCTION)
+
+# --- Nomi italiani dei gruppi dei metadati (colonna dei gruppi nei Parametri) ---
+# Il prefisso è la chiave del gruppo in apm.pdef.json; il nome è nostro.
+
+[[group_label]]
+prefix = "Copter"
+label = "Veicolo"
+
+[[group_label]]
+prefix = "ATC_"
+label = "Controllo assetto"
+
+[[group_label]]
+prefix = "BARO"
+label = "Barometri"
+
+[[group_label]]
+prefix = "BATT_"
+label = "Batteria"
+
+[[group_label]]
+prefix = "COMPASS_"
+label = "Bussola"
+
+[[group_label]]
+prefix = "EK3_"
+label = "Stima (EKF3)"
+
+[[group_label]]
+prefix = "FENCE_"
+label = "Recinto"
+
+[[group_label]]
+prefix = "INS"
+label = "Sensori inerziali"
+
+[[group_label]]
+prefix = "MOT_"
+label = "Motori"
+
+[[group_label]]
+prefix = "PSC"
+label = "Controllo posizione"
+
+[[group_label]]
+prefix = "SERIAL"
+label = "Porte seriali"
+
+[[group_label]]
+prefix = "SERVO"
+label = "Uscite"

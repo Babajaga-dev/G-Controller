@@ -1,0 +1,16 @@
+[package]
+name = "gc-pad"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Le dichiarazioni di SDL3 generate da SDL 3.4.20, la stessa versione di vendor/sdl3.
+# Senza le funzioni predefinite (pkg-config e vcpkg), che potrebbero trovare un
+# altro SDL3 installato nel sistema: si collega solo la SDL3.lib di vendor/sdl3,
+# che build.rs indica al linker.
+sdl3-sys = { version = "=0.7.3", default-features = false }
+gc-core = { path = "../gc-core" }
+
+[dev-dependencies]
+# Il controllo dei letterali di testo (`gc_core::source_text`), solo per le prove.
+gc-core = { path = "../gc-core", features = ["test-hooks"] }

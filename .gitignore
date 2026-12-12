@@ -1,0 +1,10 @@
+target/
+.impeccable/review/
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/brief_body.md
+
+# installatore: MSI, simboli di WiX e log delle prove
+installer/*.msi
+installer/*.wixpdb
+installer/*.log

@@ -1,0 +1,3 @@
+# File di terzi tenuti byte per byte: SHA256SUMS ne verifica l'impronta, quindi
+# git non deve convertire i fine riga (core.autocrlf) quando li estrae.
+* -text

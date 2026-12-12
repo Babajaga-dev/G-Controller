@@ -1,0 +1,48 @@
+[package]
+name = "gc-app"
+version = "0.4.8"
+edition = "2021"
+
+[dependencies]
+eframe = { version = "0.37", features = ["persistence"] }
+gc-core = { path = "../gc-core", features = ["sim"] }
+# Il joypad vero, letto con SDL3 (`gc_pad::factory`).
+gc-pad = { path = "../gc-pad" }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Il tipo dei parametri (`MavParamType`): gli interi accettano solo numeri interi.
+mavlink = { version = "0.21", features = ["mav2-message-extensions"] }
+# Le finestre di sistema per aprire e salvare i file dei parametri.
+rfd = "0.15"
+# La decodifica delle tessere della mappa (PNG di OpenStreetMap, JPEG di Esri). È la
+# versione che eframe porta già nel Cargo.lock: si accendono solo i due formati.
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+# La matematica della vista 3D del simulatore (`scene3d`): vettori, matrici, quaternioni.
+# MIT OR Apache-2.0, approvata dal proprietario il 03/12 (Docs/Ricerche/Addestramento_simulato.md
+# §7); `bytemuck` (già nel Cargo.lock con eframe) per passare i suoi tipi a wgpu.
+glam = { version = "=0.34.3", features = ["bytemuck"] }
+# I modelli 3D del Giardino (`scene3d::models`, file GLB di Kenney, CC0, in
+# `assets/models`). MIT OR Apache-2.0, approvata dal proprietario l'08/12. Senza le
+# feature di fabbrica: niente lettura di file né decodifica d'immagini (la tavolozza
+# PNG la decodifica `image`, qui sopra); `utils` per leggere i vertici, `names` per i
+# nomi dei materiali.
+gltf = { version = "=1.4.1", default-features = false, features = ["utils", "names"] }
+# La decodifica del video H.264 della telecamera della scheda (`video.rs`). BSD-2-Clause;
+# la feature `source` compila con cargo il codice di OpenH264 (Cisco) che il crate porta
+# con sé: nessuna DLL da installare né da mettere nell'MSI.
+openh264 = "=0.9.10"
+
+# La DPAPI di Windows per cifrare la chiave ArcGIS per l'utente (`dpapi.rs`) e WinHTTP
+# per le tessere della mappa (`tiles/winhttp.rs`, HTTPS con il TLS e i certificati di
+# Windows) e il suono d'allarme della fascia (`banner::alarm_beep`, `MessageBeep`). È la
+# versione che eframe usa già (nel Cargo.lock): si accendono solo le sue feature.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Cryptography", "Win32_Networking_WinHttp", "Win32_System_Diagnostics_Debug", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
+
+# Le prove del guscio fanno girare il runtime del pilota a passi, con l'ora data
+# (`PilotRuntime::stepped`): nessun thread, nessun joypad vero.
+[dev-dependencies]
+gc-core = { path = "../gc-core", features = ["sim", "test-hooks"] }
+
+# Solo per build.rs: icona, nome (ProductName, FileDescription) e versione dentro gc-app.exe.
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1", default-features = false }

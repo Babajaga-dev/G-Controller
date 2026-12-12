@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>G-Controller · bozze</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="dark"]{
+  --bg:#0B1118;--rail:#070C12;--panel:#101A25;--inset:#0C141D;--line:#1D2B3A;--line2:#2A3B4E;
+  --tx:#D8E4EE;--tx2:#93A5B7;--tx3:#8798AA;
+  --acc:#2FD3C6;--acc-ink:#04201D;--acc-soft:rgba(47,211,198,.12);
+  --tgt:#E46AD6;--ok:#3BE08A;--warn:#FFB547;--bad:#FF5A5F;--off:#93A5B7;
+  --sky:#2C5F8E;--gnd:#6A4A2C;--map-land:#13202B;--map-field:#172836;--map-field2:#1A2E26;--map-road:#2A3B4E;--map-water:#122B44;
+  --video:#05080C;--hud:#F2F7FB;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#F3F4F6;--rail:#FFFFFF;--panel:#FFFFFF;--inset:#F6F7F9;--line:#D6DAE0;--line2:#C3CAD3;
+  --tx:#14181D;--tx2:#566272;--tx3:#6B7684;
+  --acc:#1F6FEB;--acc-ink:#FFFFFF;--acc-soft:rgba(31,111,235,.10);
+  --tgt:#A82596;--ok:#17803F;--warn:#A35A00;--bad:#C42B2F;--off:#6B7684;
+  --sky:#4F8FCB;--gnd:#9A6B3F;--map-land:#EEF0EA;--map-field:#E3E9DC;--map-field2:#DCE6D8;--map-road:#FFFFFF;--map-water:#CFE0F2;
+  --video:#0B1118;--hud:#F2F7FB;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:14px/1.4 Barlow,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:var(--acc);color:var(--acc-ink)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px;border:2px solid var(--panel)}::-webkit-scrollbar-track{background:transparent}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:"JetBrains Mono",Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lbl{font:600 11.5px/1.2 "Barlow Semi Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.09em;color:var(--tx3)}
+svg.i{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg.i.s{width:14px;height:14px}
+
+/* shell */
+.app{display:grid;grid-template-columns:232px 1fr;grid-template-rows:56px 1fr 30px;height:100vh;transition:grid-template-columns .2s ease-out}
+.app.flight{grid-template-columns:64px 1fr}
+.rail{grid-row:1/4;background:var(--rail);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.brand{height:56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+.brand b{font:700 17px/1 Barlow,sans-serif;letter-spacing:.02em}
+.brand small{display:block;font-size:11.5px;color:var(--tx3);margin-top:3px;font-weight:500}
+.navs{flex:1;overflow:auto;padding:6px 10px 10px}
+.grp{margin:16px 8px 6px;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;border-radius:5px;color:var(--tx2);cursor:pointer;white-space:nowrap;border:0;background:none;width:100%;text-align:left;transition:background .15s,color .15s}
+.nav:hover{background:var(--acc-soft);color:var(--tx)}
+.nav.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.nav .k{width:30px;font-size:12px;color:var(--tx3)}
+.nav .st{margin-left:auto}
+.ci{display:inline-block;vertical-align:top}.app.flight .ci,.app.flight .nav .k,.app.flight .nav .t,.app.flight .nav .st,.app.flight .grp,.app.flight .brand div,.app.flight .conn div{display:none}
+.app.flight .nav{justify-content:center;padding:0}
+.conn{border-top:1px solid var(--line);padding:10px 16px;font-size:12px;color:var(--tx2);white-space:nowrap}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:7px;vertical-align:1px;opacity:.55;transition:opacity .12s}
+.live.hb{opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 25%,transparent)}
+
+.top{grid-column:2;display:flex;align-items:center;gap:14px;padding:0 22px;border-bottom:1px solid var(--line);background:var(--panel);min-width:0}
+.top h1{font:600 21px/1 Barlow,sans-serif;white-space:nowrap}
+.top .ctx{color:var(--tx2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .r{margin-left:auto;display:flex;align-items:center;gap:8px}
+.pill{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:1px solid var(--line);border-radius:6px;font-size:13px;white-space:nowrap;background:var(--panel)}
+.pill b{font-weight:600}
+.pill.arm{font:700 12px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.pill.arm.safe{color:var(--tx2)}
+.pill.arm.hot{background:var(--bad);border-color:var(--bad);color:#fff}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:30px}
+.seg2 button{border:0;background:none;padding:0 10px;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx2);cursor:pointer}
+.seg2 button.on{background:var(--acc-soft);color:var(--acc);font-weight:600}
+
+.foot{grid-column:2;display:flex;align-items:center;gap:18px;padding:0 22px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden}
+.foot .msg{display:flex;align-items:center;gap:7px;color:var(--tx)}
+.foot .r{margin-left:auto;display:flex;gap:18px;align-items:center} .sim select{margin-left:6px;height:22px;border:1px solid var(--line2);border-radius:4px;background:var(--inset);font-size:12px;padding:0 4px}
+
+main{grid-column:2;overflow:auto;position:relative}
+.screen{display:none;padding:20px 22px;min-height:100%}
+.screen.on{display:block;animation:in .2s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* panels */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:0}
+.ph{display:flex;align-items:baseline;gap:10px;padding:14px 16px 10px}
+.ph h2{font:600 15.5px/1.2 Barlow,sans-serif}
+.ph .m{color:var(--tx2);font-size:12.5px}
+.ph .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{height:32px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:6px;border:1px solid var(--line2);background:var(--panel);font-weight:600;font-size:13px;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s;white-space:nowrap}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn.sm{height:28px;padding:0 11px;font-size:12.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;font:700 11px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+.chip.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.chip.warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent)}
+.chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.chip.off{color:var(--off);background:color-mix(in srgb,var(--off) 14%,transparent)}
+.chip.set{color:var(--acc);background:var(--acc-soft)}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-bad{color:var(--bad)}.c-off{color:var(--off)}.c-acc{color:var(--acc)}.c-tgt{color:var(--tgt)}.dim{color:var(--tx2)}
+canvas{display:block}
+/* panoramica */
+.pano{display:grid;grid-template-columns:minmax(560px,1.12fr) minmax(420px,1fr);grid-template-rows:auto auto;gap:18px}
+.bar9{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin:0 16px 8px}
+.bar9 i{height:5px;border-radius:2px;background:var(--line)}.bar9 i.d{background:var(--ok)}.bar9 i.p{background:color-mix(in srgb,var(--warn) 55%,var(--line))}
+.ck{display:grid;grid-template-columns:40px 1fr auto;gap:2px 12px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}
+.ck .k{color:var(--tx3);font-size:12px}.ck .t{font-weight:600;font-size:14.5px}.ck .d{grid-column:2;color:var(--tx2);font-size:12.5px}
+.ck .a{grid-row:1/3;grid-column:3}
+.ck.next{background:var(--acc-soft)}
+.ck:last-child{border-radius:0 0 8px 8px}
+.col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.dronebox{position:relative;height:290px;margin:0 12px 12px;background:var(--inset);border-radius:6px;border:1px solid var(--line)}
+.dronebox canvas{width:100%;height:100%}
+.att{position:absolute;left:12px;top:10px;display:flex;gap:16px;font-size:12px}
+.att b{display:block;font-size:17px;font-weight:500;color:var(--tx)}
+.sr{display:grid;grid-template-columns:18px 92px 1fr auto;gap:10px;align-items:center;padding:7px 16px;border-top:1px solid var(--line);font-size:13px}
+.sr .n{font-weight:600}.sr .c{color:var(--tx2);font-size:12px}.sr .v{text-align:right}
+.msgs{grid-column:1/3}
+.ml{display:grid;grid-template-columns:18px 70px 1fr auto;gap:10px;align-items:center;padding:7px 16px;border-top:1px solid var(--line);font-size:13px}
+/* stato */
+.stato{display:grid;grid-template-columns:500px 1fr;gap:18px;min-height:calc(100vh - 56px - 30px - 40px)}
+.stato>.col{gap:18px}
+.boardwrap{padding:0 16px 16px}
+.board-svg text{font:600 11px "Barlow Semi Condensed",sans-serif;letter-spacing:.06em;fill:var(--tx2)}
+.board-svg .v{font:500 11px "JetBrains Mono",monospace;letter-spacing:0;fill:var(--tx)}
+.chipbox{cursor:pointer}.chipbox rect{fill:var(--inset);stroke:var(--line2);stroke-width:1.5;transition:stroke .15s}
+.chipbox:hover rect{stroke:var(--acc)}.chipbox.sel rect{stroke:var(--acc);stroke-width:2.5}.chipbox.w rect{stroke:var(--warn)}
+table{border-collapse:collapse;width:100%}
+th{font:600 11px/1 "Barlow Semi Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+tr.sel td{background:var(--acc-soft)}
+tbody tr:hover td{background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
+.charts .panel{display:flex;flex-direction:column}
+.chart{flex:1;min-height:230px;margin:0 8px 10px;position:relative}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--tx2);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:2px;vertical-align:3px;margin-right:6px}
+/* parametri */
+.ptools{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:0 1 420px;height:36px;display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);color:var(--tx3)}
+.search input{border:0;outline:0;background:none;flex:1;color:var(--tx);font-size:14px}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.f{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;color:var(--tx2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.f .num{color:var(--tx3);font-size:11.5px}
+.f.on{border-color:var(--acc);color:var(--acc);background:var(--acc-soft);font-weight:600}
+.params{display:grid;grid-template-columns:1fr 380px;gap:18px}
+.pv{width:96px;height:28px;border:1px solid var(--line2);border-radius:5px;background:var(--inset);padding:0 8px;text-align:right}
+.pv.mod{border-color:var(--acc);color:var(--acc);background:var(--acc-soft);font-weight:600}
+#ptable td:nth-child(2){white-space:nowrap}
+td.pn{font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:600}
+td .was{color:var(--tx3);text-decoration:line-through;font-size:11.5px;margin-right:6px}
+.writebar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:var(--acc-soft);border-radius:0 0 8px 8px}
+.range{position:relative;height:44px;margin:26px 16px 4px}
+
+.range .track{position:absolute;left:0;right:0;top:18px;height:6px;border-radius:3px;background:var(--line)}
+.range .zone{position:absolute;top:18px;height:6px;border-radius:3px}
+.range .mk{position:absolute;top:8px;width:2px;height:26px;transform:translateX(-1px)}
+.range .mk.up span{top:-20px}
+.range .mk.l span{left:0;transform:none}
+.range .mk span{position:absolute;top:28px;left:50%;transform:translateX(-50%);font:500 11px "JetBrains Mono",monospace;white-space:nowrap}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;padding:8px 16px 14px;font-size:13px}
+.kv dt{color:var(--tx2)}
+/* accelerometri */
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:18px}
+.step{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.step canvas{width:46px;height:38px;flex-shrink:0}
+.step .t{font-size:12.5px;font-weight:600;line-height:1.2}.step .s{font-size:11.5px;color:var(--tx2)}
+.step.done .s{color:var(--ok)}.step.cur{border-color:var(--acc);background:var(--acc-soft)}.step.cur .s{color:var(--acc)}
+.acc{display:grid;grid-template-columns:1fr 430px;gap:18px}
+.stage{position:relative;height:calc(100vh - 290px);min-height:470px;margin:0 12px 12px;background:var(--inset);border:1px solid var(--line);border-radius:6px}
+.stage canvas{width:100%;height:100%}
+.stage .ov{position:absolute;left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:14px}
+.align{font-size:13px;color:var(--tx2)}.align b{color:var(--tx);font-weight:600}
+.imu{padding:4px 16px 14px}
+.imu h3{font:600 14px Barlow,sans-serif;display:flex;align-items:center;gap:8px;margin:10px 0 8px}
+.axr{display:grid;grid-template-columns:20px 1fr 64px;gap:10px;align-items:center;height:28px}
+.axr .ax{font:700 12px "Barlow Semi Condensed",sans-serif}
+.gbar{position:relative;height:10px;border-radius:5px;background:var(--line)}
+.gbar .z{position:absolute;left:50%;top:-3px;width:1px;height:16px;background:var(--tx3)}
+.gbar .t{position:absolute;top:-5px;width:3px;height:20px;border-radius:1px;background:var(--tgt);transform:translateX(-1.5px)}
+.gbar .v{position:absolute;top:1px;width:8px;height:8px;border-radius:50%;transform:translateX(-4px);box-shadow:0 0 0 2px var(--panel)}
+.axr .num{text-align:right;font-size:13px}
+/* bussola */
+.mag{display:grid;grid-template-columns:1fr 430px;gap:18px}
+.sphere{height:calc(100vh - 206px);min-height:520px;margin:0 12px 12px;background:var(--inset);border:1px solid var(--line);border-radius:6px;position:relative}
+.sphere canvas{width:100%;height:100%}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 16px 6px}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .3s}
+.req{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line);font-size:13px}
+/* volo */
+.screen#s-volo{padding:14px}
+.volo{--mapw:640px;--hudh:300px;display:grid;grid-template-columns:var(--mapw) 14px minmax(540px,1fr);grid-template-rows:var(--hudh) 14px 1fr;grid-template-areas:"big vs top" "big vs hs" "big vs inst";height:calc(100vh - 56px - 30px - 28px);min-height:620px}
+.hud,.map{position:relative;overflow:hidden;padding:0;min-width:0;min-height:0}
+.map{grid-area:big}
+.hud{grid-area:top;background:var(--video)}
+.volo.swapped .map{grid-area:top}
+.volo.swapped .hud{grid-area:big}
+.nosel,.nosel *{user-select:none!important}
+.split{display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none}
+.split.v{grid-area:vs;cursor:col-resize}.split.h{grid-area:hs;cursor:row-resize}
+.split i{display:block;border-radius:3px;background:var(--line2);transition:background .15s}
+.split.v i{width:4px;height:56px}.split.h i{width:56px;height:4px}
+.split:hover i,.split.drag i{background:var(--acc)}
+.hud canvas,.map canvas{position:absolute;inset:0;width:100%;height:100%}
+.tag{position:absolute;display:flex;gap:8px;align-items:center;z-index:2}
+.ghost{height:28px;display:inline-flex;align-items:center;gap:7px;padding:0 10px;border-radius:5px;background:rgba(5,8,12,.62);color:#E6EEF5;font-size:12.5px;border:1px solid rgba(255,255,255,.14)}
+[data-theme="light"] .map .ghost{background:rgba(255,255,255,.9);color:var(--tx);border-color:var(--line)}
+.inst{grid-area:inst;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.gauge{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px;min-height:0}
+.gauge canvas{flex:1 1 auto;min-height:0;max-height:176px;max-width:100%;aspect-ratio:1/1;width:auto}
+.gauge .lbl{margin-top:8px;color:var(--tx2)}
+.gauge .src{font-size:12px;color:var(--tx3);margin-top:3px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+ <symbol id="i-flight" viewBox="0 0 24 24"><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/><path d="M7.2 7.2l9.6 9.6M16.8 7.2l-9.6 9.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></symbol>
+ <symbol id="i-overview" viewBox="0 0 24 24"><path d="M4 12h3l2-6 4 12 2-6h5"/></symbol>
+ <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 3v3M12 3v3M15 3v3M9 18v3M12 18v3M15 18v3M3 9h3M3 12h3M3 15h3M18 9h3M18 12h3M18 15h3"/></symbol>
+ <symbol id="i-params" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+ <symbol id="i-frame" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m-2-1l2-2 2 2"/></symbol>
+ <symbol id="i-accel" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol>
+ <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+ <symbol id="i-battery" viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4M7 10v4M11 10v4"/></symbol>
+ <symbol id="i-radio" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M8 9l2-6M9 14h0M15 14h0"/><circle cx="9" cy="14.5" r="1.5"/><circle cx="15" cy="14.5" r="1.5"/></symbol>
+ <symbol id="i-motor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 0-7 3-7 2 0 2 3-1 7M12 14c1 4 0 7-3 7-2 0-2-3 1-7"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M12 8v5M12 16h0"/></symbol>
+ <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/></symbol>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-half" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 010 16z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-dash" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h0"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+ <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5l5-5 5 5M5 20h14"/></symbol>
+ <symbol id="i-gps" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></symbol>
+ <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></symbol>
+ <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></symbol>
+ <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+</svg>
+
+<div class="app" id="app">
+ <nav class="rail" aria-label="Sezioni">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" fill="none" stroke="var(--tx)" stroke-width="1.5"/><path d="M5 16h18" stroke="var(--acc)" stroke-width="2"/><path d="M10 16l4-6 4 6" fill="none" stroke="var(--tx)" stroke-width="1.6"/><circle cx="14" cy="16" r="1.8" fill="var(--tgt)"/></svg><div><b>G-Controller</b><small>FC_RPi3 · SeaController</small></div></div>
+  <div class="navs" id="navs">
+   <div class="grp lbl">Volo</div>
+   <button class="nav" data-go="volo"><svg class="i"><use href="#i-flight"/></svg><span class="t">Schermata di volo</span></button>
+   <div class="grp lbl">Scheda</div>
+   <button class="nav on" data-go="panoramica"><svg class="i"><use href="#i-overview"/></svg><span class="t">Panoramica</span></button>
+   <button class="nav" data-go="stato"><svg class="i"><use href="#i-chip"/></svg><span class="t">Stato dei sensori</span></button>
+   <button class="nav" data-go="parametri"><svg class="i"><use href="#i-params"/></svg><span class="t">Parametri</span><span class="st chip set num" style="height:18px;padding:0 6px">3</span></button>
+   <div class="grp lbl">Configura</div>
+   <button class="nav" data-go="panoramica"><span class="k num">1</span><span class="t">Telaio e verso</span><svg class="i s st c-ok"><use href="#i-check"/></svg></button>
+   <button class="nav" data-go="accel"><span class="k num">2</span><span class="t">Accelerometri</span><svg class="i s st c-warn"><use href="#i-half"/></svg></button>
+   <button class="nav" data-go="bussola"><span class="k num">3</span><span class="t">Bussola</span><svg class="i s st c-bad"><use href="#i-x"/></svg></button>
+   <button class="nav"><span class="k num">4</span><span class="t">Radio e modi</span><svg class="i s st c-off"><use href="#i-dash"/></svg></button>
+   <button class="nav"><span class="k num">5</span><span class="t">ESC e motori</span><svg class="i s st c-bad"><use href="#i-x"/></svg></button>
+   <button class="nav" data-go="parametri"><span class="k num">6</span><span class="t">Batteria</span><svg class="i s st c-warn"><use href="#i-half"/></svg></button>
+   <button class="nav"><span class="k num">7</span><span class="t">Failsafe</span><svg class="i s st c-warn"><use href="#i-half"/></svg></button>
+   <button class="nav"><span class="k num">8</span><span class="t">Parametri iniziali</span><svg class="i s st c-bad"><use href="#i-x"/></svg></button>
+   <button class="nav"><span class="k num">9</span><span class="t">Filtro notch</span><svg class="i s st c-off"><use href="#i-dash"/></svg></button>
+  </div>
+  <div class="conn"><span class="live" title="Collegato"></span><div class="ci"><b style="color:var(--tx);font-weight:600">UDP</b> <span class="num">192.168.100.204:14550</span><br><span class="num" id="conn-rate">52 msg/s · heartbeat 0,4 s</span></div></div>
+ </nav>
+
+ <header class="top">
+  <h1 id="title">Panoramica</h1><span class="ctx" id="ctx">ArduCopter 4.7 · Quad X F450 · LiPo 3S 5000 mAh · SYSID 1</span>
+  <div class="r">
+   <span class="pill">Modo <b id="mode">Stabilize</b></span>
+   <span class="pill num" id="batt-pill"><svg class="i s"><use href="#i-battery"/></svg>11,82 V</span>
+   <span class="pill num"><svg class="i s"><use href="#i-gps"/></svg>3D · 12</span>
+   <span class="pill arm safe" id="arm-pill"><svg class="i s"><use href="#i-lock"/></svg>Disarmato</span>
+   <div class="seg2" role="group" aria-label="Tema"><button id="th-dark" class="on"><svg class="i s"><use href="#i-moon"/></svg>Scuro</button><button id="th-light"><svg class="i s"><use href="#i-sun"/></svg>Chiaro</button></div>
+  </div>
+ </header>
+
+ <main id="main">
+<!-- ============ PANORAMICA ============ -->
+<section class="screen on" id="s-panoramica" data-title="Panoramica">
+ <div class="pano">
+  <div class="panel">
+   <div class="ph"><h2>Pronto al volo?</h2><span class="m">1 di 9 fatti · nell'ordine in cui si fanno</span><span class="r"><span class="chip warn"><svg class="i s"><use href="#i-lock"/></svg>Non armabile</span></span></div>
+   <div class="bar9"><i class="d"></i><i></i><i></i><i></i><i></i><i class="p"></i><i class="p"></i><i></i><i></i></div>
+   <div class="ck"><span class="k num">1</span><span class="t">Telaio e verso della scheda</span><span class="a chip ok"><svg class="i s"><use href="#i-check"/></svg>Fatto</span><span class="d">Quad X · freccia avanti verso J5 · orientamento 0 · piano 8.1</span></div>
+   <div class="ck next"><span class="k num">2</span><span class="t">Accelerometri</span><span class="a"><button class="btn pri" data-go="accel"><svg class="i s"><use href="#i-accel"/></svg>Calibra ora</button></span><span class="d">IMU 1 e IMU 2 mai calibrate · 6 posizioni e livello, circa 3 minuti · piano 9.1</span></div>
+   <div class="ck"><span class="k num">3</span><span class="t">Bussola</span><span class="a chip bad"><svg class="i s"><use href="#i-x"/></svg>Da fare</span><span class="d">IST8310 senza offset · serve il fix GPS per il controllo col modello WMM · piano 9.2</span></div>
+   <div class="ck"><span class="k num">4</span><span class="t">Radio e modi di volo</span><span class="a chip off"><svg class="i s"><use href="#i-dash"/></svg>Bloccato</span><span class="d">Nessun segnale dalla radio: ingresso PPM ancora da provare · piano 9.3</span></div>
+   <div class="ck"><span class="k num">5</span><span class="t">ESC e motori</span><span class="a chip bad"><svg class="i s"><use href="#i-x"/></svg>Da fare</span><span class="d">OneShot125 a 1587 Hz · calibrazione ESC e prova motori, eliche tolte · piano 9.4</span></div>
+   <div class="ck"><span class="k num">6</span><span class="t">Batteria</span><span class="a chip warn"><svg class="i s"><use href="#i-half"/></svg>Da completare</span><span class="d">Capacità 3300 mAh, la batteria è da 5000 · soglia critica non impostata · piano 9.5</span></div>
+   <div class="ck"><span class="k num">7</span><span class="t">Failsafe</span><span class="a chip warn"><svg class="i s"><use href="#i-half"/></svg>Da completare</span><span class="d">Radio sì · batteria bassa senza azione · GCS e recinto spenti · piano 9.6</span></div>
+   <div class="ck"><span class="k num">8</span><span class="t">Parametri iniziali</span><span class="a chip bad"><svg class="i s"><use href="#i-x"/></svg>Da fare</span><span class="d">Calcolo da elica 10" e LiPo 3S: filtri, accelerazioni, curva di spinta · piano 11</span></div>
+   <div class="ck"><span class="k num">9</span><span class="t">Filtro notch</span><span class="a chip off"><svg class="i s"><use href="#i-dash"/></svg>Dopo il primo volo</span><span class="d">Serve lo spettro delle vibrazioni in hover · piano 11.5</span></div>
+  </div>
+  <div class="col">
+   <div class="panel">
+    <div class="ph"><h2>Il drone, dal vivo</h2><span class="m">assetto dalla scheda, 10 volte al secondo</span><span class="r"><button class="btn sm" data-go="stato">Sensori</button></span></div>
+    <div class="dronebox"><canvas id="pano-drone"></canvas>
+     <div class="att"><span class="lbl">Rollio<b class="num" id="p-roll">0,4°</b></span><span class="lbl">Beccheggio<b class="num" id="p-pitch">-0,8°</b></span><span class="lbl">Rotta<b class="num" id="p-yaw">212°</b></span></div></div>
+   </div>
+   <div class="panel">
+    <div class="ph"><h2>Sensori a bordo</h2><span class="m">7 di 7 presenti · 1 da tenere d'occhio</span></div>
+    <div class="sr"><svg class="i s c-warn"><use href="#i-half"/></svg><span class="n">IMU 1</span><span class="c">ICM-45686 · gyro Z rumoroso</span><span class="v num">2,0 kHz</span></div>
+    <div class="sr"><svg class="i s c-ok"><use href="#i-check"/></svg><span class="n">IMU 2</span><span class="c">LSM6DSV16X</span><span class="v num">2,0 kHz</span></div>
+    <div class="sr"><svg class="i s c-ok"><use href="#i-check"/></svg><span class="n">Baro 1</span><span class="c">BMP581 · primario</span><span class="v num" id="p-b1">1005,03 hPa</span></div>
+    <div class="sr"><svg class="i s c-ok"><use href="#i-check"/></svg><span class="n">Baro 2</span><span class="c">MS5611</span><span class="v num" id="p-b2">1005,92 hPa</span></div>
+    <div class="sr"><svg class="i s c-ok"><use href="#i-check"/></svg><span class="n">Bussola</span><span class="c">IST8310 di bordo</span><span class="v num">584 mG</span></div>
+    <div class="sr"><svg class="i s c-ok"><use href="#i-check"/></svg><span class="n">GPS</span><span class="c">NEO-M9N · 10 Hz</span><span class="v num">3D · 12 sat · HDOP 0,9</span></div>
+    <div class="sr"><svg class="i s c-ok"><use href="#i-check"/></svg><span class="n">Batteria</span><span class="c">ADS1115 + INA169</span><span class="v num" id="p-bat">11,82 V · 0,31 A</span></div>
+   </div>
+  </div>
+  <div class="panel msgs">
+   <div class="ph"><h2>Cosa dice la scheda</h2><span class="m">i messaggi PreArm dicono perché non si può armare</span></div>
+   <div class="ml"><svg class="i s c-warn"><use href="#i-alert"/></svg><span class="num dim">15:42:03</span><span>PreArm: 3D Accel calibration needed</span><button class="btn sm" data-go="accel">Accelerometri</button></div>
+   <div class="ml"><svg class="i s c-warn"><use href="#i-alert"/></svg><span class="num dim">15:42:03</span><span>PreArm: Compass not calibrated</span><button class="btn sm" data-go="bussola">Bussola</button></div>
+   <div class="ml"><svg class="i s c-warn"><use href="#i-alert"/></svg><span class="num dim">15:42:03</span><span>PreArm: RC not calibrated</span><span class="dim" style="font-size:12.5px">Radio bloccata: manca il segnale</span></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ STATO ============ -->
+<section class="screen" id="s-stato" data-title="Stato dei sensori">
+ <div class="stato">
+  <div class="panel">
+   <div class="ph"><h2>La scheda</h2><span class="m">clic su un chip per vederne i dati</span></div>
+   <div class="boardwrap"><svg class="board-svg" viewBox="0 0 528 470" width="100%">
+    <rect x="8" y="8" width="512" height="438" rx="16" fill="none" stroke="var(--line2)" stroke-width="1.5"/>
+    <g fill="none" stroke="var(--tx3)" stroke-width="3"><circle cx="34" cy="34" r="9"/><circle cx="494" cy="34" r="9"/><circle cx="34" cy="420" r="9"/><circle cx="494" cy="420" r="9"/></g>
+    <g fill="var(--tx3)"><rect x="110" y="20" width="9" height="13" rx="2"/><rect x="128" y="20" width="9" height="13" rx="2"/><rect x="146" y="20" width="9" height="13" rx="2"/><rect x="164" y="20" width="9" height="13" rx="2"/><rect x="182" y="20" width="9" height="13" rx="2"/><rect x="200" y="20" width="9" height="13" rx="2"/><rect x="218" y="20" width="9" height="13" rx="2"/><rect x="236" y="20" width="9" height="13" rx="2"/></g>
+    <text x="110" y="50">J5 · USCITE MOTORI</text>
+    <path d="M280 48V22m-7 8l7-8 7 8" stroke="var(--tx)" stroke-width="1.5" fill="none"/><text x="294" y="36" style="fill:var(--tx)">AVANTI</text>
+    <rect x="286" y="190" width="200" height="200" rx="6" fill="var(--inset)" stroke="var(--line2)"/><rect x="314" y="218" width="144" height="144" rx="3" fill="none" stroke="var(--tx3)" stroke-dasharray="4 4"/><text x="286" y="408">ANT1 · PATCH GNSS</text>
+    <g class="chipbox w sel"><rect x="300" y="78" width="36" height="32" rx="3"/><text x="346" y="90" style="fill:var(--tx)">U10 · IMU 1</text><text x="346" y="105" class="v" style="fill:var(--warn)">gyro Z varia 0,21 °/s</text></g>
+    <g fill="none" stroke-width="1.6"><path d="M448 128h30m-6-5l6 5-6 5" stroke="var(--tx)"/><path d="M448 128V98m-5 6l5-6 5 6" stroke="var(--tx2)"/><circle cx="448" cy="128" r="3.5" stroke="var(--tx2)"/></g><text x="482" y="132" style="fill:var(--tx)">X</text><text x="444" y="92">Y</text><text x="430" y="144">Z</text>
+    <g class="chipbox"><rect x="300" y="132" width="46" height="36" rx="3"/><text x="356" y="146" style="fill:var(--tx)">U8 · GNSS</text><text x="356" y="161" class="v">3D · 12 sat</text></g>
+    <g class="chipbox"><rect x="40" y="78" width="32" height="28" rx="3"/><text x="82" y="89" style="fill:var(--tx)">U15 · IMU 2</text><text x="82" y="104" class="v">0,03 °/s</text></g>
+    <g class="chipbox"><rect x="40" y="138" width="32" height="28" rx="3"/><text x="82" y="149" style="fill:var(--tx)">U16 · BARO 1</text><text x="82" y="164" class="v">1005,03 hPa</text></g>
+    <g class="chipbox"><rect x="40" y="198" width="32" height="28" rx="3"/><text x="82" y="209" style="fill:var(--tx)">U6 · BARO 2</text><text x="82" y="224" class="v">1005,92 hPa</text></g>
+    <g class="chipbox"><rect x="40" y="258" width="32" height="28" rx="3"/><text x="82" y="269" style="fill:var(--tx)">U13 · BUSSOLA</text><text x="82" y="284" class="v">584 mG</text></g>
+    <g class="chipbox"><rect x="40" y="318" width="32" height="28" rx="3"/><text x="82" y="329" style="fill:var(--tx)">U4 · BATTERIA</text><text x="82" y="344" class="v">11,82 V</text></g>
+    <g class="chipbox"><rect x="40" y="378" width="90" height="26" rx="3"/><text x="140" y="395" style="fill:var(--tx)">U5 · PCA9685 · 8 USCITE</text></g>
+    <path d="M8 280h10v36H8M8 350h10v36H8" fill="none" stroke="var(--line2)"/>
+    <text x="8" y="466">POSIZIONI INDICATIVE · NEL PROGRAMMA DALL'EXPORT ALTIUM</text>
+   </svg></div>
+   <div class="ph" style="padding-top:2px"><h2>Collegamenti</h2><span class="m">dal profilo della scheda</span></div>
+   <table><tbody>
+    <tr><td class="num" style="width:64px">SPI0</td><td>U10 IMU 1 (CE0) · U6 baro 2 (CE1) · U15 IMU 2 (GPIO17)</td></tr>
+    <tr><td class="num">SPI1</td><td>U8 GNSS NEO-M9N, 10 Hz</td></tr>
+    <tr><td class="num">I2C1</td><td>U16 baro 1 (0x46) · U13 bussola (0x0E) · U4 ADS1115 · U5 PCA9685</td></tr>
+   </tbody></table>
+  </div>
+  <div class="col" style="min-width:0">
+   <div class="panel">
+    <div class="ph"><h2>IMU 1 · ICM-45686</h2><span class="m">U10 · SPI0 CE0</span><span class="r"><span class="chip warn"><svg class="i s"><use href="#i-half"/></svg>Da tenere d'occhio</span></span></div>
+    <table><thead><tr><th>Controllo</th><th>Valore</th><th>Da dove arriva</th><th>Esito</th></tr></thead><tbody>
+     <tr><td>Dati in arrivo</td><td class="num">25 al secondo</td><td class="dim">flusso RAW_IMU</td><td><span class="chip ok">Ok</span></td></tr>
+     <tr><td>Giroscopi e accelerometri sani</td><td class="num">sì</td><td class="dim">stato della scheda</td><td><span class="chip ok">Ok</span></td></tr>
+     <tr><td>Campionamento impostato</td><td class="num">2 kHz</td><td class="dim">parametro INS_GYRO_RATE</td><td><span class="chip ok">Ok</span></td></tr>
+     <tr><td>Temperatura</td><td class="num">38,6 °C</td><td class="dim">flusso RAW_IMU</td><td><span class="chip ok">Ok</span></td></tr>
+     <tr><td>Variazione gyro Z a riposo</td><td class="num">0,21 °/s</td><td class="dim">calcolata sugli ultimi 10 s · IMU 2: 0,03</td><td><span class="chip warn">Alta</span></td></tr>
+    </tbody></table>
+   </div>
+   <div class="charts">
+    <div class="panel"><div class="ph"><h2>Gyro Z · due IMU</h2><span class="m">ultimi 10 s · °/s</span></div><div class="chart"><canvas id="ch-gyro"></canvas></div></div>
+    <div class="panel"><div class="ph"><h2>Quota · due barometri</h2><span class="m">ultimi 10 s · m</span></div><div class="chart"><canvas id="ch-baro"></canvas></div></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ PARAMETRI ============ -->
+<section class="screen" id="s-parametri" data-title="Parametri">
+ <div class="ptools">
+  <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="psearch" placeholder="Cerca tra 1000 parametri: nome o descrizione" value=""></label>
+  <span class="dim" style="font-size:12.5px">1000 letti · aggiornati 15:41:58</span>
+  <span style="margin-left:auto;display:flex;gap:8px"><button class="btn"><svg class="i s"><use href="#i-file"/></svg>Confronta con un file…</button><button class="btn"><svg class="i s"><use href="#i-upload"/></svg>Salva su file…</button></span>
+ </div>
+ <div class="filters">
+  <button class="f">Tutti <span class="num">1000</span></button><button class="f">Modificati <span class="num">3</span></button><button class="f">Diversi dal consigliato <span class="num">4</span></button>
+  <button class="f on">Batteria <span class="num">9</span></button><button class="f">Motori <span class="num">24</span></button><button class="f">Failsafe <span class="num">12</span></button><button class="f">Sensori inerziali <span class="num">73</span></button><button class="f">Bussola <span class="num">71</span></button><button class="f">GPS <span class="num">22</span></button><button class="f">Stima (EKF3) <span class="num">84</span></button><button class="f">Controllo assetto <span class="num">61</span></button>
+ </div>
+ <div class="params">
+  <div class="panel">
+   <table id="ptable"><thead><tr><th>Nome</th><th style="text-align:right">Valore</th><th>Unità</th><th>Consigliato</th><th>Stato</th><th>Cosa fa</th></tr></thead><tbody>
+    <tr><td class="pn">BATT_MONITOR</td><td style="text-align:right"><span class="num">4</span></td><td class="dim">—</td><td class="num dim">4</td><td><span class="chip ok">Ok</span></td><td class="dim">Sensore batteria: tensione e corrente analogiche</td></tr>
+    <tr><td class="pn">BATT_CAPACITY</td><td style="text-align:right"><span class="was num">3300</span><input class="pv mod num" value="5000"></td><td class="dim">mAh</td><td class="num dim">5000</td><td><span class="chip set">Da scrivere</span></td><td class="dim">Capacità della batteria montata</td></tr>
+    <tr><td class="pn">BATT_ARM_VOLT</td><td style="text-align:right"><span class="was num">0</span><input class="pv mod num" value="11,4"></td><td class="dim">V</td><td class="num dim">11,4</td><td><span class="chip set">Da scrivere</span></td><td class="dim">Sotto questa tensione non si arma</td></tr>
+    <tr><td class="pn">BATT_LOW_VOLT</td><td style="text-align:right"><input class="pv num" value="10,5"></td><td class="dim">V</td><td class="num dim">10,5</td><td><span class="chip ok">Ok</span></td><td class="dim">Soglia bassa: fa scattare il failsafe</td></tr>
+    <tr class="sel"><td class="pn">BATT_CRT_VOLT</td><td style="text-align:right"><input class="pv num" value="0"></td><td class="dim">V</td><td class="num c-tgt">10,2</td><td><span class="chip warn">Diverso</span></td><td class="dim">Soglia critica: ultimo intervento</td></tr>
+    <tr><td class="pn">BATT_FS_LOW_ACT</td><td style="text-align:right"><span class="was num">0</span><select class="pv mod" style="width:150px;text-align:left"><option>2 · Torna a casa</option></select></td><td class="dim">—</td><td class="dim">2 · Torna a casa</td><td><span class="chip set">Da scrivere</span></td><td class="dim">Cosa fare alla soglia bassa</td></tr>
+    <tr><td class="pn">BATT_FS_CRT_ACT</td><td style="text-align:right"><select class="pv" style="width:150px;text-align:left"><option>0 · Nessuna</option></select></td><td class="dim">—</td><td class="dim">1 · Atterra</td><td><span class="chip warn">Diverso</span></td><td class="dim">Cosa fare alla soglia critica</td></tr>
+    <tr><td class="pn">MOT_BAT_VOLT_MAX</td><td style="text-align:right"><input class="pv num" value="0"></td><td class="dim">V</td><td class="num dim">12,6</td><td><span class="chip warn">Diverso</span></td><td class="dim">Tensione a batteria piena, per compensare la spinta</td></tr>
+    <tr><td class="pn">MOT_BAT_VOLT_MIN</td><td style="text-align:right"><input class="pv num" value="0"></td><td class="dim">V</td><td class="num dim">9,9</td><td><span class="chip warn">Diverso</span></td><td class="dim">Tensione a batteria scarica, per compensare la spinta</td></tr>
+   </tbody></table>
+   <div class="writebar"><span class="chip set num">3</span><span><b>3 modifiche non scritte.</b> <span class="dim">Ogni valore viene riletto dalla scheda dopo la scrittura.</span></span><span style="margin-left:auto;display:flex;gap:8px"><button class="btn">Annulla</button><button class="btn pri"><svg class="i s"><use href="#i-upload"/></svg>Scrivi sulla scheda</button></span></div>
+  </div>
+  <div class="panel">
+   <div class="ph"><h2 class="num" style="font-size:16px">BATT_CRT_VOLT</h2><span class="r"><span class="chip warn">Diverso</span></span></div>
+   <p style="padding:0 16px;font-weight:600">Tensione critica della batteria</p>
+   <p style="padding:6px 16px 4px;color:var(--tx2);font-size:13px">Sotto questa tensione, per più di 10 s, ArduPilot fa l'azione di <span class="num">BATT_FS_CRT_ACT</span>. A 0 il controllo è spento.</p>
+   <div class="range"><div class="track"></div><div class="zone" style="left:78.6%;right:0;background:color-mix(in srgb,var(--ok) 45%,transparent)"></div><div class="mk l" style="left:0;background:var(--bad)"><span class="c-bad">ora 0</span></div><div class="mk up" style="left:76.2%;background:var(--tgt)"><span class="c-tgt">consigliato 10,2</span></div><div class="mk" style="left:83.3%;background:var(--tx3)"><span class="dim">bassa 10,5</span></div></div>
+   <dl class="kv" style="margin-top:14px"><dt>Consigliato</dt><dd class="num c-tgt">10,2 V</dd><dt>Perché</dt><dd>3,4 V per cella su una LiPo 3S, sotto la soglia bassa di 10,5 V</dd><dt>Scala</dt><dd class="num">0 – 12,6 V (3S piena)</dd><dt>Da dove</dt><dd>Profilo della scheda · Analisi telaio §2bis</dd></dl>
+   <div style="display:flex;gap:8px;padding:0 16px 16px"><button class="btn pri">Usa 10,2 V</button><button class="btn">Lascia com'è</button></div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ ACCELEROMETRI ============ -->
+<section class="screen" id="s-accel" data-title="Accelerometri">
+ <div class="steps" id="steps"></div>
+ <div class="acc">
+  <div class="panel">
+   <div class="ph"><h2 id="acc-h">3 · Lato destro giù</h2><span class="m">Appoggia il drone sul fianco destro, braccio destro sul tavolo, e tienilo fermo</span></div>
+   <div class="stage"><canvas id="acc-drone"></canvas>
+    <div class="ov"><span class="align" id="acc-align">Allineamento <b class="num">—</b></span><span style="margin-left:auto;display:flex;gap:8px"><button class="btn">Annulla calibrazione</button><button class="btn pri" id="acc-ok" disabled>Conferma posizione</button></span></div></div>
+  </div>
+  <div class="col">
+   <div class="panel">
+    <div class="ph"><h2>Le due IMU, dal vivo</h2><span class="m">g, assi del drone</span></div>
+    <div class="imu" id="imu-box"></div>
+    <div class="legend" style="padding-top:0"><span><i style="background:var(--tgt);width:3px;height:12px;vertical-align:-1px"></i>valore atteso in questa posizione</span></div>
+   </div>
+   <div class="panel">
+    <div class="ph"><h2>Messaggi di ArduPilot</h2></div>
+    <div class="ml" style="grid-template-columns:70px 1fr"><span class="num dim">15:48:12</span><span>Place vehicle level and press any key</span></div>
+    <div class="ml" style="grid-template-columns:70px 1fr"><span class="num dim">15:48:31</span><span>Place vehicle on its LEFT side and press any key</span></div>
+    <div class="ml" style="grid-template-columns:70px 1fr"><span class="num dim">15:48:52</span><span>Place vehicle on its RIGHT side and press any key</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ BUSSOLA ============ -->
+<section class="screen" id="s-bussola" data-title="Bussola">
+ <div class="mag">
+  <div class="panel">
+   <div class="ph"><h2>Ruota il drone lentamente su tutti i lati</h2><span class="m">ogni punto è una lettura della bussola: riempi la sfera</span></div>
+   <div class="sphere"><canvas id="mag-sphere"></canvas></div>
+  </div>
+  <div class="col">
+   <div class="panel">
+    <div class="ph"><h2>Bussola 1 · IST8310</h2><span class="m">di bordo</span><span class="r"><span class="num c-acc" id="mag-pct" style="font-size:20px;font-weight:600">0 %</span></span></div>
+    <div class="prog"><i id="mag-bar" style="width:0"></i></div>
+    <p style="padding:4px 16px 14px;font-size:13px;color:var(--tx2)" id="mag-hint">Mancano le zone con il muso in basso e a pancia in su.</p>
+   </div>
+   <div class="panel">
+    <div class="ph"><h2>Prima di cominciare</h2></div>
+    <div class="req"><svg class="i s c-ok"><use href="#i-check"/></svg><span>Fix GPS per il confronto col modello WMM</span><span class="num dim">3D · 12 sat</span></div>
+    <div class="req"><svg class="i s c-ok"><use href="#i-check"/></svg><span>Raspberry acceso come in volo</span><span class="num dim">carico ArduPilot 2,8 %</span></div>
+    <div class="req"><svg class="i s c-warn"><use href="#i-half"/></svg><span>Lontano da metallo e cavi di potenza</span><span class="dim">da confermare</span></div>
+   </div>
+   <div class="panel">
+    <div class="ph"><h2>Rapporto</h2><span class="m">arriva a fine calibrazione</span></div>
+    <dl class="kv"><dt>Qualità</dt><dd class="num dim">— mG (buona sotto 16)</dd><dt>Offset</dt><dd class="num dim">— · — · —</dd><dt>Verso col WMM</dt><dd class="dim">atteso: nessuna rotazione</dd></dl>
+    <div style="display:flex;gap:8px;padding:0 16px 16px"><button class="btn">Annulla</button><button class="btn pri" disabled>Accetta e salva</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- ============ VOLO ============ -->
+<section class="screen" id="s-volo" data-title="Volo">
+ <div class="volo">
+  <div class="panel map"><canvas id="map"></canvas>
+   <div class="tag" style="left:12px;top:12px"><span class="ghost"><svg class="i s"><use href="#i-home"/></svg><span class="num" id="m-home">Casa 84 m · 212°</span></span></div>
+   <div class="tag" style="left:12px;bottom:12px"><span class="ghost">Mappa simulata · recinto spento</span></div>
+  </div>
+  <div class="split v" title="Trascina per cambiare la larghezza della mappa · doppio clic: misura iniziale"><i></i></div>
+  <div class="split h" title="Trascina per cambiare l'altezza dell'HUD · doppio clic: misura iniziale"><i></i></div>
+  <div class="panel hud"><canvas id="hud"></canvas>
+   <div class="tag" style="left:12px;bottom:12px"><span class="ghost"><svg class="i s"><use href="#i-video"/></svg>Video non collegato · orizzonte artificiale</span></div>
+   <div class="tag" style="right:12px;bottom:12px"><button class="ghost" style="cursor:pointer" id="swap" title="Scambia HUD e mappa"><svg class="i s"><use href="#i-swap"/></svg>Scambia</button></div>
+  </div>
+  <div class="inst">
+   <div class="panel gauge"><canvas id="g-mot"></canvas><span class="lbl">Comando motori</span><span class="src">µs inviati agli ESC, non giri</span></div>
+   <div class="panel gauge"><canvas id="g-spd"></canvas><span class="lbl">Velocità al suolo</span><span class="src">GPS + stima EKF</span></div>
+   <div class="panel gauge"><canvas id="g-alt"></canvas><span class="lbl">Quota dal decollo</span><span class="src">barometri + GPS</span></div>
+   <div class="panel gauge"><canvas id="g-hdg"></canvas><span class="lbl">Rotta</span><span class="src">bussola · rosa = casa</span></div>
+   <div class="panel gauge"><canvas id="g-vsi"></canvas><span class="lbl">Variometro</span><span class="src">barometri + IMU</span></div>
+   <div class="panel gauge"><canvas id="g-bat"></canvas><span class="lbl">Energia</span><span class="src">ADS1115 + INA169</span></div>
+  </div>
+ </div>
+</section>
+ </main>
+
+ <footer class="foot">
+  <span class="msg" id="foot-msg"><svg class="i s c-warn"><use href="#i-alert"/></svg><span class="num dim">15:42:03</span>PreArm: 3D Accel calibration needed</span>
+  <div class="r"><label class="sim">Dati simulati · obiettivo di quota <select id="sim-tgt"><option value="25" selected>25 m (Loiter)</option><option value="1">1 m (Loiter)</option><option value="15">15 m (Loiter)</option><option value="">nessuno (Stabilize)</option></select></label><span class="num" id="clock">15:42:07</span></div>
+ </footer>
+</div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const D=Math.PI/180,TAU=Math.PI*2;
+const fmt=(v,d=1)=>{const s=(Math.abs(v)).toFixed(d).replace('.',',');return (v<0&&+s.replace(',','.')!==0?'−':'')+s};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const gauss=()=>{let s=0;for(let i=0;i<4;i++)s+=Math.random();return (s-2)/.58};
+
+/* ---------- tema ---------- */
+const C={};
+const HUD={w:'#F2F7FB',acc:'#2FD3C6',tgt:'#E46AD6',warn:'#FFB547',bad:'#FF5A5F',ok:'#3BE08A',halo:'rgba(5,8,12,.72)',band:'rgba(5,8,12,.42)'};
+function readTheme(){const cs=getComputedStyle(document.documentElement);['bg','panel','inset','line','line2','tx','tx2','tx3','acc','tgt','ok','warn','bad','sky','gnd','map-land','map-field','map-field2','map-road','map-water','video'].forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim())}
+function setTheme(t){document.documentElement.dataset.theme=t;$('#th-dark').classList.toggle('on',t==='dark');$('#th-light').classList.toggle('on',t==='light');readTheme();try{localStorage.setItem('gc-theme',t)}catch(e){}}
+$('#th-dark').onclick=()=>setTheme('dark');$('#th-light').onclick=()=>setTheme('light');
+let th=null;try{th=localStorage.getItem('gc-theme')}catch(e){}
+setTheme(th||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'));
+
+/* ---------- navigazione ---------- */
+const CTX={panoramica:'ArduCopter 4.7 · Quad X F450 · LiPo 3S 5000 mAh · SYSID 1',stato:'7 sensori attesi dal profilo della scheda',parametri:'Gruppo Batteria · 9 parametri · 3 modifiche da scrivere',accel:'Passo 2 di 9 · posizione 3 di 7',bussola:'Passo 3 di 9 · calibrazione di bordo',volo:'Loiter sopra il campo · dati simulati'};
+let cur='panoramica';
+function go(id){const sec=$('#s-'+id);if(!sec)return;cur=id;
+ $$('.screen').forEach(s=>s.classList.toggle('on',s===sec));$('#title').textContent=sec.dataset.title;$('#ctx').textContent=CTX[id];
+ $$('.nav').forEach(n=>n.classList.remove('on'));const n=$(`.nav[data-go="${id}"]`);if(n)n.classList.add('on');
+ const fl=id==='volo';$('#app').classList.toggle('flight',fl);$('#mode').textContent=fl?'Loiter':'Stabilize';
+ const ap=$('#arm-pill');ap.className='pill arm '+(fl?'hot':'safe');ap.innerHTML='<svg class="i s"><use href="#i-lock"/></svg>'+(fl?'Armato':'Disarmato');
+ try{history.replaceState(null,'','#'+id)}catch(e){}
+ if(fl)requestAnimationFrame(()=>applyLay())}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}
+ const c=e.target.closest('.chipbox');if(c){$$('.chipbox').forEach(x=>x.classList.remove('sel'));c.classList.add('sel')}
+ const r=e.target.closest('#ptable tbody tr');if(r){$$('#ptable tbody tr').forEach(x=>x.classList.remove('sel'));r.classList.add('sel')}});
+$('#psearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$$('#ptable tbody tr').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q)?'':'none')});
+$('#swap').onclick=()=>$('.volo').classList.toggle('swapped');
+/* bordi trascinabili tra mappa, HUD e strumenti */
+const VL=$('.volo');let lay={mapw:null,hudh:null};try{lay=JSON.parse(localStorage.getItem('gc-volo'))||lay}catch(e){}
+const saveLay=()=>{try{localStorage.setItem('gc-volo',JSON.stringify(lay))}catch(e){}};
+function applyLay(){const r=VL.getBoundingClientRect();if(!r.width)return;const W=r.width,H=r.height;
+ const mw=clamp(lay.mapw??Math.min(H,W-554),240,W-554),hh=clamp(lay.hudh??(W-mw-14)*9/16,140,H-14-300);
+ VL.style.setProperty('--mapw',mw+'px');VL.style.setProperty('--hudh',hh+'px')}
+function splitter(el,axis){el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.add('drag');document.body.classList.add('nosel');const r=VL.getBoundingClientRect();
+  const mv=ev=>{if(axis==='x')lay.mapw=ev.clientX-r.left-7;else lay.hudh=ev.clientY-r.top-7;applyLay()};
+  const up=()=>{el.classList.remove('drag');document.body.classList.remove('nosel');el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);saveLay()};
+  el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)});
+ el.addEventListener('dblclick',()=>{lay[axis==='x'?'mapw':'hudh']=null;applyLay();saveLay()})}
+splitter($('.split.v'),'x');splitter($('.split.h'),'y');new ResizeObserver(()=>applyLay()).observe(VL);
+
+/* ---------- canvas ---------- */
+function cx(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);return [g,r.width,r.height]}
+const F={lbl:'600 11px "Barlow Semi Condensed","Arial Narrow",sans-serif',num:'500 12px "JetBrains Mono",Consolas,monospace',numB:'600 15px "JetBrains Mono",Consolas,monospace',ui:'500 13px Barlow,"Segoe UI",sans-serif'};
+
+/* ---------- 3D drone (NED, assi del corpo X avanti, Y destra, Z giù) ---------- */
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const norm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+function rot(r,p,y){const cr=Math.cos(r),sr=Math.sin(r),cp=Math.cos(p),sp=Math.sin(p),cy=Math.cos(y),sy=Math.sin(y);
+ return [[cy*cp,cy*sp*sr-sy*cr,cy*sp*cr+sy*sr],[sy*cp,sy*sp*sr+cy*cr,sy*sp*cr-cy*sr],[-sp,cp*sr,cp*cr]]}
+const mv=(M,v)=>[M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];
+function camera(az,el,cxp,cyp,k){const v=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),-Math.sin(el)],r=norm(cross([0,0,-1],v)),u=cross(v,r);
+ return p=>{const dp=dot(p,v),s=k*5/(5-dp);return [cxp+s*dot(p,r),cyp-s*dot(p,u),dp]}}
+function poly(g,pts,close){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath()}
+function drawDrone(g,w,h,att,o={}){
+ const k=o.k||Math.min(w,h)*.3,P=camera(o.az??225*D,o.el??24*D,o.cx??w/2,o.cy??h*.5,k),R=rot(att.r,att.p,0),B=v=>P(mv(R,v));
+ const col=o.col||C.tx,lw=o.lw||1.6;g.save();g.lineJoin='round';g.lineCap='round';
+ if(o.ground){g.strokeStyle=C.line;g.lineWidth=1;for(let i=-2;i<=2;i+=.5){poly(g,[P([i,-2,.8]),P([i,2,.8])]);g.stroke();poly(g,[P([-2,i,.8]),P([2,i,.8])]);g.stroke()}
+  const sh=[[.75,.75],[.75,-.75],[-.75,-.75],[-.75,.75]].map(m=>{const q=mv(R,[m[0],m[1],0]);return P([q[0],q[1],.8])});g.fillStyle=C.tx;g.globalAlpha=.07;poly(g,sh,1);g.fill();g.globalAlpha=1}
+ if(o.ghost){g.setLineDash([6,5]);g.globalAlpha=.95}
+ const M=[[.707,.707],[-.707,-.707],[.707,-.707],[-.707,.707]];
+ const props=M.map(m=>{const pts=[];for(let a=0;a<=TAU+.01;a+=TAU/32)pts.push(B([m[0]+.36*Math.cos(a),m[1]+.36*Math.sin(a),-.14]));const c=mv(R,[m[0],m[1],-.14]);return {pts,d:P(c)[2],m}}).sort((a,b)=>a.d-b.d);
+ g.strokeStyle=col;g.lineWidth=lw;
+ const drawProp=pr=>{g.lineWidth=lw*.8;poly(g,pr.pts,1);if(!o.ghost){g.fillStyle=col;g.globalAlpha=.06;g.fill();g.globalAlpha=1}g.stroke();g.lineWidth=lw};
+ props.slice(0,2).forEach(drawProp);
+ M.forEach(m=>{poly(g,[B([0,0,0]),B([m[0],m[1],0])]);g.stroke();poly(g,[B([m[0],m[1],0]),B([m[0],m[1],-.14])]);g.stroke()});
+ poly(g,[[.22,.22],[.22,-.22],[-.22,-.22],[-.22,.22]].map(q=>B([q[0],q[1],-.03])),1);if(!o.ghost){g.fillStyle=C.panel;g.fill()}g.stroke();
+ poly(g,[[.3,.11],[.3,-.11],[-.3,-.11],[-.3,.11]].map(q=>B([q[0],q[1],.16])),1);g.stroke();
+ props.slice(2).forEach(drawProp);
+ g.setLineDash([]);g.globalAlpha=1;
+ if(o.axes){const ax=[[[1.3,0,0],C.tx,'X'],[[0,1.15,0],C.tx2,'Y'],[[0,0,.95],C.tx2,'Z']];
+  ax.forEach(([v,c,l])=>{const a=B([0,0,0]),b=B(v);g.strokeStyle=c;g.fillStyle=c;g.lineWidth=2;poly(g,[a,b]);g.stroke();
+   const an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-9*Math.cos(an-.4),b[1]-9*Math.sin(an-.4));g.lineTo(b[0]-9*Math.cos(an+.4),b[1]-9*Math.sin(an+.4));g.closePath();g.fill();
+   g.font='700 13px "Barlow Semi Condensed",sans-serif';g.fillText(l+(l==='X'?' avanti':''),b[0]+8*Math.cos(an)+4,b[1]+8*Math.sin(an)+4)})}
+ (o.vecs||[]).forEach(q=>{const a=B([0,0,0]),b=B(q.v);g.strokeStyle=q.col;g.fillStyle=q.col;g.lineWidth=q.w||2.2;g.setLineDash(q.dash?[7,5]:[]);poly(g,[a,b]);g.stroke();g.setLineDash([]);
+  const an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.beginPath();g.moveTo(b[0],b[1]);g.lineTo(b[0]-10*Math.cos(an-.38),b[1]-10*Math.sin(an-.38));g.lineTo(b[0]-10*Math.cos(an+.38),b[1]-10*Math.sin(an+.38));g.closePath();g.fill();
+  if(q.label){g.font='600 12.5px Barlow,sans-serif';g.textAlign=q.al||'left';g.fillText(q.label,b[0]+(q.dx||0),b[1]+(q.dy||0))}});
+ const ctr=B([0,0,0]);g.restore();return ctr}
+
+/* ---------- panoramica ---------- */
+function pano(t){const a={r:(3*Math.sin(t*.6)+.4)*D,p:(-.8+2*Math.sin(t*.45+1))*D};const [g,w,h]=cx($('#pano-drone'));drawDrone(g,w,h,a,{ground:1,axes:1,k:Math.min(w*.5,h)*.44,cy:h*.53});
+ $('#p-roll').textContent=fmt(a.r/D)+'°';$('#p-pitch').textContent=fmt(a.p/D)+'°';$('#p-yaw').textContent=Math.round(212+2*Math.sin(t*.2))+'°';
+ if(Math.random()<.05){$('#p-b1').textContent=fmt(1005.03+gauss()*.002,2)+' hPa';$('#p-b2').textContent=fmt(1005.92+gauss()*.01,2)+' hPa';$('#p-bat').textContent=fmt(11.82+gauss()*.005,2)+' V · '+fmt(.31+gauss()*.01,2)+' A'}}
+
+/* ---------- stato: grafici ---------- */
+const BUF={g1:[],g2:[],b1:[],b2:[]};let lastPush=0,hov={};
+function pushData(t){if(t-lastPush<.04)return;lastPush=t;const drift=.02*Math.sin(t*.3);
+ BUF.g1.push(gauss()*.16+.12*Math.sin(t*37));BUF.g2.push(gauss()*.03);BUF.b1.push(drift+gauss()*.004);BUF.b2.push(drift+.03+gauss()*.07);
+ for(const k in BUF)if(BUF[k].length>250)BUF[k].shift()}
+$$('.chart canvas').forEach(cv=>{cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect();hov[cv.id]=e.clientX-r.left});cv.addEventListener('mouseleave',()=>delete hov[cv.id])});
+function lanes(id,a,b,lim,unit,names,dec){const cv=$('#'+id),[g,w,h]=cx(cv),L=50,Rm=10,T=4,gap=16,LH=(h-T-24-gap)/2,W=w-L-Rm,x=i=>L+i/249*W;
+ const stat=d=>{const n=Math.max(1,d.length),m=d.reduce((s,v)=>s+v,0)/n;return [m,Math.sqrt(d.reduce((s,v)=>s+(v-m)*(v-m),0)/n)]};
+ const ys=[];[[a,names[0]],[b,names[1]]].forEach(([d,n],j)=>{const y0=T+j*(LH+gap),ym=y0+LH/2,y=v=>ym-v/lim*(LH/2);ys.push(y);
+  g.strokeStyle=C.line;g.lineWidth=1;g.fillStyle=C.tx3;g.font=F.num;g.textAlign='right';
+  [lim,0,-lim].forEach(v=>{const yy=Math.round(y(v))+.5;g.beginPath();g.moveTo(L,yy);g.lineTo(L+W,yy);g.stroke();g.fillText(fmt(v,dec),L-6,yy+4)});
+  g.strokeStyle=C.tx;g.lineWidth=1.5;g.lineJoin='round';g.beginPath();d.forEach((v,i)=>{const yy=y(clamp(v,-lim,lim));i?g.lineTo(x(i),yy):g.moveTo(x(i),yy)});g.stroke();
+  const [m,sd]=stat(d),lab=n+'  ·  varia '+fmt(sd,dec+1)+' '+unit;g.font='600 12.5px Barlow,sans-serif';const tw=g.measureText(lab).width;
+  g.fillStyle=C.panel;g.globalAlpha=.9;g.fillRect(L+6,y0+2,tw+14,20);g.globalAlpha=1;g.fillStyle=C.tx;g.textAlign='left';g.fillText(lab,L+13,y0+16)});
+ g.font=F.num;g.fillStyle=C.tx3;g.textAlign='left';g.fillText('−10 s',L,h-6);g.textAlign='right';g.fillText('ora',L+W,h-6);
+ if(hov[id]!=null&&a.length){const i=clamp(Math.round((hov[id]-L)/W*249),0,a.length-1),xx=Math.round(x(i))+.5;g.strokeStyle=C.tx2;g.lineWidth=1;g.beginPath();g.moveTo(xx,T);g.lineTo(xx,h-22);g.stroke();
+  [[a[i],0],[b[i],1]].forEach(([v,j])=>{const yy=ys[j](clamp(v,-lim,lim)),s2=fmt(v,dec+1)+' '+unit;g.font=F.num;const tw=g.measureText(s2).width,bx=xx+8+tw+12>w?xx-tw-20:xx+8;
+   g.fillStyle=C.tx;g.beginPath();g.arc(xx,yy,3.5,0,TAU);g.fill();g.fillStyle=C.panel;g.strokeStyle=C.line2;g.beginPath();g.roundRect(bx,yy-11,tw+12,22,4);g.fill();g.stroke();g.fillStyle=C.tx;g.textAlign='left';g.fillText(s2,bx+6,yy+4)})}}
+
+/* ---------- accelerometri ---------- */
+const STEPS=[['In piano',{r:0,p:0}],['Lato sinistro giù',{r:-90*D,p:0}],['Lato destro giù',{r:90*D,p:0}],['Muso giù',{r:0,p:-90*D}],['Muso su',{r:0,p:90*D}],['Capovolto',{r:180*D,p:0}],['Livello finale',{r:0,p:0}]];
+$('#steps').innerHTML=STEPS.map((s,i)=>`<div class="step ${i<2?'done':i===2?'cur':''}"><canvas data-i="${i}"></canvas><div><div class="t">${i+1} · ${s[0]}</div><div class="s">${i<2?'fatto':i===2?'in corso':'da fare'}</div></div></div>`).join('');
+const IMUS=[['IMU 1 · ICM-45686','imu1',.004,[.012,-.008,.01]],['IMU 2 · LSM6DSV16X','imu2',.002,[-.006,.004,-.012]]];
+$('#imu-box').innerHTML=IMUS.map((m,j)=>`<h3>${m[0]}<span class="dim" style="font:500 12px Barlow,sans-serif">${j?'freccia tratteggiata':'freccia piena'}</span><span class="chip ok" id="iv${j}" style="margin-left:auto">Corrisponde</span></h3>`+['X','Y','Z'].map((a,k)=>`<div class="axr"><span class="ax">${a}</span><div class="gbar"><span class="z"></span><span class="t" id="t${j}${k}"></span><span class="v" id="v${j}${k}" style="background:var(--tx)"></span></div><span class="num" id="n${j}${k}">0,00 g</span></div>`).join('')).join('');
+let stable=0;
+function accel(t,dt){const tt=t%12;let r;if(tt<1.4)r=-90;else if(tt<4.4)r=-90+182*ease((tt-1.4)/3);else r=90+2*Math.exp(-(tt-4.4)*1.5)*Math.sin((tt-4.4)*6);
+ r+=gauss()*.25;const p=(1.5*Math.sin(t*.7))*Math.exp(-Math.max(0,tt-4.4))+gauss()*.2;const a={r:r*D,p:p*D};
+ const R=rot(a.r,a.p,0),f=[-R[2][0],-R[2][1],-R[2][2]],ex=[0,-1,0];
+ const fm=IMUS.map(m=>f.map((v,k)=>v+m[3][k]+gauss()*m[2]*3));
+ const err=Math.acos(clamp(dot(norm(fm[0]),ex),-1,1))/D,near=err<10;stable=near?stable+dt:0;const ok=stable>=1;$('#acc-ok').disabled=!ok;
+ const [g,w,h]=cx($('#acc-drone')),k=Math.min(w,h)*.3,cy=h*.47;
+ drawDrone(g,w,h,STEPS[2][1],{ghost:!ok,col:near?C.ok:C.tgt,k,cy});
+ const c=drawDrone(g,w,h,a,{ground:1,axes:1,k,cy,vecs:[
+  {v:[0,1.15,0],col:C.tgt,w:2,label:'gravità attesa',dx:-12,dy:16,al:'right'},
+  {v:fm[0].map(x=>-x*1.15),col:C.tx,label:'IMU 1',dx:12,dy:-4},
+  {v:fm[1].map(x=>-x*1.15),col:C.tx,dash:1,label:'IMU 2',dx:12,dy:14}]});
+ const rr=k*1.58,pr=clamp(stable/1,0,1);g.lineWidth=3;g.lineCap='round';g.strokeStyle=C.line;g.beginPath();g.arc(c[0],c[1],rr,0,TAU);g.stroke();
+ if(pr>0){g.strokeStyle=ok?C.ok:C.acc;g.beginPath();g.arc(c[0],c[1],rr,-Math.PI/2,-Math.PI/2+pr*TAU);g.stroke()}
+ $('#acc-align').innerHTML=ok?`<b class="c-ok">Posizione giusta</b> · scarto <b class="num">${fmt(err)}°</b> · conferma per passare al lato successivo`:near?`Tieni fermo · scarto <b class="num">${fmt(err)}°</b> · <b class="num">${fmt(Math.max(0,1-stable))} s</b>`:`Ruota ancora di <b class="num">${Math.round(err)}°</b>`;
+ IMUS.forEach((m,j)=>{let good=true;for(let q=0;q<3;q++){const v=fm[j][q],e=ex[q];good=good&&Math.abs(v-e)<.15;
+  $(`#v${j}${q}`).style.left=((clamp(v,-1.2,1.2)+1.2)/2.4*100)+'%';$(`#t${j}${q}`).style.left=((e+1.2)/2.4*100)+'%';$(`#n${j}${q}`).textContent=fmt(v,2)+' g'}
+  const ch=$('#iv'+j);ch.className='chip '+(good?'ok':'warn');ch.textContent=good?'Corrisponde':'Non ancora'});
+ $$('#steps canvas').forEach(cv=>{const i=+cv.dataset.i,[g2,w2,h2]=cx(cv);drawDrone(g2,w2,h2,STEPS[i][1],{k:Math.min(w2,h2)*.34,col:i===2?C.acc:i<2?C.tx2:C.tx3,lw:1.1})})}
+
+/* ---------- bussola ---------- */
+const SECT=[];for(let i=0;i<80;i++){const y=1-2*(i+.5)/80,r=Math.sqrt(1-y*y),a=i*2.39996;SECT.push({v:[r*Math.cos(a),r*Math.sin(a),y],on:false})}
+let samples=[],magT0=0;
+function bussola(t){const tt=t-magT0;if(tt>46){samples=[];SECT.forEach(s=>s.on=false);magT0=t}
+ const th=tt*1.1,ph=(.15+.55*(.5+.5*Math.sin(tt*.17)))*Math.PI,v=[Math.sin(ph)*Math.cos(th),Math.sin(ph)*Math.sin(th),-Math.cos(ph)];
+ if(samples.length<1200){samples.push(v);let bi=0,bd=9;SECT.forEach((s,i)=>{const d=1-dot(s.v,v);if(d<bd){bd=d;bi=i}});SECT[bi].on=true}
+ const [g,w,h]=cx($('#mag-sphere')),k=Math.min(w,h)*.36,P=camera(t*.12,18*D,w/2,h/2,k);
+ g.lineWidth=1;const ring=(f)=>{const pts=[];for(let a=0;a<=TAU+.01;a+=TAU/64)pts.push(P(f(a)));for(let i=1;i<pts.length;i++){g.strokeStyle=pts[i][2]>0?C.line2:C.line;g.globalAlpha=pts[i][2]>0?1:.6;g.beginPath();g.moveTo(pts[i-1][0],pts[i-1][1]);g.lineTo(pts[i][0],pts[i][1]);g.stroke()}g.globalAlpha=1};
+ for(let m=0;m<6;m++){const b=m*Math.PI/6;ring(a=>[Math.cos(a)*Math.cos(b),Math.cos(a)*Math.sin(b),Math.sin(a)])}
+ [-.75,-.4,0,.4,.75].forEach(z=>{const r=Math.sqrt(1-z*z);ring(a=>[r*Math.cos(a),r*Math.sin(a),z])});
+ const pr=SECT.map(s=>({s,p:P(s.v)})).sort((a,b)=>a.p[2]-b.p[2]);
+ pr.forEach(({s,p})=>{const front=p[2]>0;g.globalAlpha=front?1:.35;if(s.on){g.fillStyle=C.acc;g.beginPath();g.arc(p[0],p[1],front?5:3.5,0,TAU);g.fill()}else{g.strokeStyle=C.tx3;g.beginPath();g.arc(p[0],p[1],front?4:3,0,TAU);g.stroke()}});g.globalAlpha=1;
+ g.fillStyle=C.tx2;samples.slice(-160).forEach((q,i,arr)=>{const p=P(q);if(p[2]<0)return;g.globalAlpha=.15+.6*i/arr.length;g.fillRect(p[0]-1,p[1]-1,2,2)});g.globalAlpha=1;
+ const c0=P([0,0,0]),cv=P(v);g.strokeStyle=C.tx;g.lineWidth=2;g.beginPath();g.moveTo(c0[0],c0[1]);g.lineTo(cv[0],cv[1]);g.stroke();g.fillStyle=C.tx;g.beginPath();g.arc(cv[0],cv[1],6.5,0,TAU);g.fill();g.strokeStyle=C.inset;g.lineWidth=2;g.stroke();
+ g.font=F.lbl;g.fillStyle=C.tx3;g.textAlign='center';const up=P([0,0,-1.18]),dn=P([0,0,1.18]);g.fillText('SOPRA',up[0],up[1]);g.fillText('SOTTO',dn[0],dn[1]+8);
+ const n=SECT.filter(s=>s.on).length,pct=Math.round(n/80*100);$('#mag-pct').textContent=pct+' %';$('#mag-bar').style.width=pct+'%';
+ const low=SECT.filter(s=>s.v[2]>.5&&!s.on).length;$('#mag-hint').textContent=(pct>=95?'Quasi fatto: ancora un giro lento.':low>3?'Mancano le zone con il muso in basso e a pancia in su.':'Continua a ruotare lentamente.')+` Zone coperte ${n} di 80.`}
+
+/* ---------- volo: simulazione ---------- */
+const FL={trail:[],last:0};
+function flight(t){const w=.28,R=18,a=t*w,n=R*Math.cos(a),e=R*Math.sin(a)+6*Math.sin(t*.05),vn=-R*w*Math.sin(a),ve=R*w*Math.cos(a)+.3*Math.cos(t*.05);
+ const T=SIM.tgt,base0=T??(18+12*Math.sin(t*.05)),amp0=T?Math.max(.05,T*.05):1.6;
+ const spd=Math.hypot(vn,ve)+.3*Math.sin(t*.9),hdg=((Math.atan2(ve,vn)/D)+360)%360,alt=Math.max(0,base0+amp0*Math.sin(t*.2)+amp0*.2*Math.sin(t*1.3)),vs=amp0*.2*Math.cos(t*.2)+amp0*.26*Math.cos(t*1.3)+(T?0:.6*Math.cos(t*.05));
+ const hn=-62,he=-48,dist=Math.hypot(n-hn,e-he),brg=((Math.atan2(he-e,hn-n)/D)+360)%360;
+ const volt=11.46-.0015*t+.03*Math.sin(t*2.1),amp=16.1+1.4*Math.sin(t*.7),mah=1850+amp*t/3.6,pct=clamp(Math.round(62-t*.02),0,100);
+ const roll=(8+1.5*Math.sin(t*1.7))*D,pitch=(-6+1.2*Math.sin(t*1.1))*D,base=1525+25*Math.sin(t*.2),dr=roll/D*6,dp=-pitch/D*5;
+ const mot=[base-dr+dp,base+dr-dp,base+dr+dp,base-dr-dp].map(v=>Math.round(v+gauss()*4));
+ if(t-FL.last>.25){FL.trail.push([n,e]);if(FL.trail.length>260)FL.trail.shift();FL.last=t}
+ return {n,e,spd,hdg,alt,vs,roll,pitch,hn,he,dist,brg,volt,amp,mah,pct,mot,ft:252+t,loss:.4,tgt:T,mode:T==null?'STABILIZE':'LOITER'}}
+const SIM={tgt:25};
+/* scala della quota: con obiettivo fondo scala = 2 x obiettivo (obiettivo a ore 12); senza, scala automatica con isteresi */
+const AS={fs:20};
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const m of [1,2,2.5,5,10])if(m*p>=x)return m*p;return 10*p}
+function altScale(s){if(s.tgt!=null&&s.tgt>0){AS.fs=2*s.tgt;return {fs:AS.fs,auto:false}}
+ const steps=[10,20,50,100,200,500];if(s.alt>AS.fs*.85||s.alt<AS.fs*.3){AS.fs=steps.find(v=>v>=Math.max(10,s.alt*1.6))||500}return {fs:AS.fs,auto:true}}
+function txt(g,s,x,y,col,font,al){g.font=font;g.textAlign=al||'left';g.fillStyle=col;g.fillText(s,x,y)}
+function htxt(g,s,x,y,font,al,col){g.font=font;g.textAlign=al||'left';g.lineJoin='round';g.lineWidth=3.5;g.strokeStyle=HUD.halo;g.strokeText(s,x,y);g.fillStyle=col||HUD.w;g.fillText(s,x,y)}
+function hstroke(g,pts,col,lw){g.lineJoin='round';g.lineCap='round';g.strokeStyle=HUD.halo;g.lineWidth=(lw||1.6)+2.4;poly(g,pts);g.stroke();g.strokeStyle=col||HUD.w;g.lineWidth=lw||1.6;poly(g,pts);g.stroke()}
+function hud(s){const [g,w,h]=cx($('#hud')),c=[w/2,h/2],ppd=h/50,big=Math.hypot(w,h);
+ g.save();g.translate(c[0],c[1]);g.rotate(-s.roll);const py=s.pitch/D*ppd;
+ g.fillStyle=C.sky;g.fillRect(-big,-big*2+py,big*2,big*2);g.fillStyle=C.gnd;g.fillRect(-big,py,big*2,big*2);
+ g.strokeStyle='#FFFFFF';g.lineWidth=2;g.beginPath();g.moveTo(-big,py);g.lineTo(big,py);g.stroke();
+ g.save();g.beginPath();g.rect(-w*.2,-h*.34,w*.4,h*.68);g.clip();
+ for(let q=-30;q<=30;q+=5){if(!q)continue;const y=py-q*ppd,hw=q%10?22:50;hstroke(g,[[-hw,y],[hw,y]],HUD.w,1.5);if(!(q%10)){htxt(g,String(Math.abs(q)),-hw-8,y+4,F.num,'right');htxt(g,String(Math.abs(q)),hw+8,y+4,F.num,'left')}}
+ g.restore();g.restore();
+ hstroke(g,[[c[0]-78,c[1]],[c[0]-26,c[1]],[c[0]-26,c[1]+10]],HUD.w,3.5);hstroke(g,[[c[0]+78,c[1]],[c[0]+26,c[1]],[c[0]+26,c[1]+10]],HUD.w,3.5);
+ g.fillStyle=HUD.halo;g.beginPath();g.arc(c[0],c[1],6,0,TAU);g.fill();g.fillStyle=HUD.w;g.beginPath();g.arc(c[0],c[1],4,0,TAU);g.fill();
+ const rr=h*.36;const arc=[];for(let d=-60;d<=60;d+=2)arc.push([c[0]+rr*Math.cos((-90+d)*D),c[1]+rr*Math.sin((-90+d)*D)]);hstroke(g,arc,HUD.w,1.6);
+ [-60,-45,-30,-20,-10,0,10,20,30,45,60].forEach(d=>{const an=(-90+d)*D,l=d%30?8:14;hstroke(g,[[c[0]+rr*Math.cos(an),c[1]+rr*Math.sin(an)],[c[0]+(rr+l)*Math.cos(an),c[1]+(rr+l)*Math.sin(an)]],HUD.w,1.6)});
+ g.save();g.translate(c[0],c[1]);g.rotate(-s.roll);g.fillStyle=HUD.w;g.strokeStyle=HUD.halo;g.lineWidth=2;g.beginPath();g.moveTo(0,-rr+3);g.lineTo(-8,-rr+16);g.lineTo(8,-rr+16);g.closePath();g.stroke();g.fill();g.restore();
+ const tw=Math.min(560,w*.52),tx=c[0]-tw/2,ty=12,pxd=tw/70;g.fillStyle=HUD.band;g.beginPath();g.roundRect(tx-8,ty,tw+16,40,5);g.fill();
+ g.save();g.beginPath();g.rect(tx,ty,tw,40);g.clip();
+ for(let d=Math.floor(s.hdg-40);d<=s.hdg+40;d++){if(((d%5)+5)%5)continue;const x=c[0]+(d-s.hdg)*pxd,dd=((d%360)+360)%360,mj=dd%30===0;g.strokeStyle=HUD.w;g.lineWidth=1.4;g.beginPath();g.moveTo(x,ty+40);g.lineTo(x,ty+(mj?26:32));g.stroke();
+  if(mj){const L={0:'N',90:'E',180:'S',270:'O'}[dd]??String(dd);txt(g,L,x,ty+21,HUD.w,'600 13px "Barlow Semi Condensed",sans-serif','center')}}
+ const hb=((s.brg-s.hdg+540)%360)-180;if(Math.abs(hb)<36){const x=c[0]+hb*pxd;g.fillStyle=HUD.tgt;g.fillRect(x-6,ty+33,12,7)}
+ g.restore();g.fillStyle='rgba(5,8,12,.9)';g.strokeStyle=HUD.w;g.lineWidth=1.4;g.beginPath();g.roundRect(c[0]-31,ty+44,62,26,4);g.fill();g.stroke();txt(g,Math.round(s.hdg).toString().padStart(3,'0')+'°',c[0],ty+62,HUD.w,F.numB,'center');
+ const tape=(x,val,lab,unit,right,bug)=>{const th2=h*.5,y0=c[1]-th2/2,pp=th2/16,bw=64;g.fillStyle=HUD.band;g.beginPath();g.roundRect(right?x:x-bw,y0,bw,th2,5);g.fill();
+  g.save();g.beginPath();g.rect(right?x:x-bw,y0,bw,th2);g.clip();g.strokeStyle=HUD.w;g.lineWidth=1.4;
+  for(let v=Math.floor(val-9);v<=val+9;v++){if(v<0)continue;const y=c[1]-(v-val)*pp,mj=v%5===0;g.beginPath();g.moveTo(x,y);g.lineTo(x+(right?1:-1)*(mj?13:7),y);g.stroke();if(mj)txt(g,String(v),x+(right?18:-18),y+4,HUD.w,F.num,right?'left':'right')}
+  if(bug!=null){const y=c[1]-(bug-val)*pp;g.fillStyle=HUD.tgt;g.fillRect(right?x:x-8,y-7,8,14)}
+  g.restore();g.fillStyle='rgba(5,8,12,.92)';g.strokeStyle=HUD.w;g.beginPath();g.roundRect(right?x-2:x-bw+2,c[1]-16,bw,32,4);g.fill();g.stroke();
+  txt(g,fmt(val,1),right?x-2+bw/2:x-bw+2+bw/2,c[1]+6,HUD.w,F.numB,'center');htxt(g,lab+' · '+unit,right?x:x,y0-10,F.lbl,right?'left':'right')};
+ const xl=Math.max(96,w*.1),xr=Math.min(w-96,w*.9);tape(xl,s.spd,'VEL. AL SUOLO','m/s',false);tape(xr,s.alt,'QUOTA','m',true,s.tgt);
+ const vx=xr+72,vh=clamp(s.vs/3,-1,1)*h*.2;g.fillStyle=HUD.halo;g.fillRect(vx-1,c[1]-Math.max(vh,0)-1,7,Math.abs(vh)+2);g.fillStyle=HUD.w;g.fillRect(vx,c[1]-Math.max(vh,0),5,Math.abs(vh));htxt(g,(s.vs>=0?'+':'')+fmt(s.vs,1),vx-4,c[1]+(vh>=0?18:-10),F.num,'right');
+ if(w>=760){
+ htxt(g,s.mode,22,32,'700 18px "Barlow Semi Condensed",sans-serif');g.fillStyle=HUD.bad;g.beginPath();g.roundRect(22,42,72,22,4);g.fill();txt(g,'ARMATO',58,57.5,'#fff','700 12px "Barlow Semi Condensed",sans-serif','center');
+ const mm=Math.floor(s.ft/60),ss=Math.floor(s.ft%60);htxt(g,`${mm}:${String(ss).padStart(2,'0')} da armato`,22,84,F.num);
+ htxt(g,'GPS 3D · 12 sat',w-22,32,F.num,'right');htxt(g,'pacchetti persi '+fmt(s.loss,1)+' %',w-22,50,F.num,'right');htxt(g,fmt(s.volt,2)+' V · '+s.pct+' %',w-22,68,F.num,'right',s.volt<10.5?HUD.warn:HUD.w);
+ }
+ htxt(g,`Casa ${Math.round(s.dist)} m`,c[0],h-50,F.num,'center');g.save();g.translate(c[0],h-74);g.rotate(((s.brg-s.hdg))*D);g.fillStyle=HUD.tgt;g.strokeStyle=HUD.halo;g.lineWidth=2;g.beginPath();g.moveTo(0,-11);g.lineTo(8,9);g.lineTo(0,4);g.lineTo(-8,9);g.closePath();g.stroke();g.fill();g.restore()}
+const FIELDS=(()=>{seed=11;const f=[];for(let i=-4;i<4;i++)for(let j=-4;j<4;j++){const sz=34,j1=()=>(rnd()-.5)*12;f.push({p:[[i*sz+j1(),j*sz+j1()],[(i+1)*sz+j1(),j*sz+j1()],[(i+1)*sz+j1(),(j+1)*sz+j1()],[i*sz+j1(),(j+1)*sz+j1()]],c:rnd()>.5})}return f})();
+function map(s){const [g,w,h]=cx($('#map')),k=Math.min(w,h)/150,O=[w/2+8*k,h/2+18*k],P=(n,e)=>[O[0]+e*k,O[1]-n*k];
+ g.fillStyle=C['map-land'];g.fillRect(0,0,w,h);FIELDS.forEach(f=>{g.fillStyle=f.c?C['map-field']:C['map-field2'];poly(g,f.p.map(q=>P(q[0],q[1])),1);g.fill()});
+ g.strokeStyle=C['map-water'];g.lineWidth=9*k;g.lineCap='round';poly(g,[P(140,-150),P(60,-90),P(20,-110),P(-60,-60),P(-150,-80)]);g.stroke();
+ g.strokeStyle=C['map-road'];g.lineWidth=5*k;poly(g,[P(-150,20),P(-40,10),P(30,40),P(150,30)]);g.stroke();g.lineWidth=3.5*k;poly(g,[P(-80,-150),P(-70,-40),P(-40,10)]);g.stroke();
+ g.strokeStyle=C.acc;g.globalAlpha=.6;g.lineWidth=2;poly(g,FL.trail.map(q=>P(q[0],q[1])));g.stroke();g.globalAlpha=1;
+ const H=P(s.hn,s.he);g.fillStyle=C.panel;g.strokeStyle=C.tx;g.lineWidth=1.5;g.beginPath();g.arc(H[0],H[1],10,0,TAU);g.fill();g.stroke();txt(g,'H',H[0],H[1]+4.5,C.tx,'700 12px Barlow,sans-serif','center');
+ const Dp=P(s.n,s.e);g.save();g.translate(Dp[0],Dp[1]);g.rotate(s.hdg*D);g.strokeStyle=C.acc;g.fillStyle=C.acc;g.lineWidth=2;g.beginPath();g.moveTo(0,0);g.lineTo(0,-34);g.stroke();
+ [[-7,-7],[7,-7],[-7,7],[7,7]].forEach(q=>{g.beginPath();g.moveTo(0,0);g.lineTo(q[0],q[1]);g.stroke();g.beginPath();g.arc(q[0],q[1],4.5,0,TAU);g.stroke()});g.beginPath();g.arc(0,0,3,0,TAU);g.fill();g.restore();
+ txt(g,'N',w-24,40,C.tx,'700 13px "Barlow Semi Condensed",sans-serif','center');g.strokeStyle=C.tx;g.lineWidth=1.6;g.beginPath();g.moveTo(w-24,24);g.lineTo(w-24,10);g.moveTo(w-29,15);g.lineTo(w-24,10);g.lineTo(w-19,15);g.stroke();
+ const sb=20*k;g.strokeStyle=C.tx;g.lineWidth=2;g.beginPath();g.moveTo(w-20-sb,h-20);g.lineTo(w-20,h-20);g.moveTo(w-20-sb,h-25);g.lineTo(w-20-sb,h-15);g.moveTo(w-20,h-25);g.lineTo(w-20,h-15);g.stroke();txt(g,'20 m',w-20-sb/2,h-28,C.tx,F.num,'center');
+ $('#m-home').textContent=`Casa ${Math.round(s.dist)} m · ${Math.round(s.brg)}°`}
+
+/* ---------- strumenti ---------- */
+function face(g,S){const r=S/2-3;g.fillStyle=C.inset;g.strokeStyle=C.line2;g.lineWidth=3;g.beginPath();g.arc(S/2,S/2,r,0,TAU);g.fill();g.stroke();return r-4}
+function ticks(g,S,r,a0,a1,min,max,step,major,lab){for(let v=min;v<=max+1e-6;v+=step){const a=a0+(v-min)/(max-min)*(a1-a0),mj=Math.abs(v/major-Math.round(v/major))<1e-6,l=mj?11:6;
+ g.strokeStyle=mj?C.tx:C.tx3;g.lineWidth=mj?1.8:1;g.beginPath();g.moveTo(S/2+r*Math.cos(a),S/2+r*Math.sin(a));g.lineTo(S/2+(r-l)*Math.cos(a),S/2+(r-l)*Math.sin(a));g.stroke();
+ if(mj&&lab)txt(g,lab(v),S/2+(r-22)*Math.cos(a),S/2+(r-22)*Math.sin(a)+4,C.tx2,F.num,'center')}}
+function arcZone(g,S,r,a0,a1,min,max,from,to,col){g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.arc(S/2,S/2,r-2,a0+(from-min)/(max-min)*(a1-a0),a0+(to-min)/(max-min)*(a1-a0));g.stroke()}
+function needle(g,S,r,a,col){g.save();g.translate(S/2,S/2);g.rotate(a);g.strokeStyle=col||C.tx;g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(-12,0);g.lineTo(r-14,0);g.stroke();g.restore();g.fillStyle=C.tx;g.beginPath();g.arc(S/2,S/2,5,0,TAU);g.fill()}
+function bug(g,S,r,a,col){g.save();g.translate(S/2,S/2);g.rotate(a);g.fillStyle=col;g.fillRect(r-4,-5,8,10);g.restore()}
+function instruments(s){
+ {const [g,S]=cx($('#g-mot')),r=face(g,S),o=S*.19,bw=S*.3,bh=S*.21,pos=[[o,-o,'M1','ant. dx'],[-o,o,'M2','post. sx'],[-o,-o,'M3','ant. sx'],[o,o,'M4','post. dx']];
+  g.strokeStyle=C.line2;g.lineWidth=2;g.beginPath();g.moveTo(S/2-o,S/2-o);g.lineTo(S/2+o,S/2+o);g.moveTo(S/2+o,S/2-o);g.lineTo(S/2-o,S/2+o);g.stroke();
+  txt(g,'AVANTI',S/2,S/2-r+22,C.tx3,F.lbl,'center');
+  pos.forEach(([x,y,n],i)=>{const v=s.mot[i],X=S/2+x,Y=S/2+y,f=clamp((v-1000)/1000,0,1);g.fillStyle=C.panel;g.strokeStyle=C.line2;g.lineWidth=1;g.beginPath();g.roundRect(X-bw/2,Y-bh/2,bw,bh,5);g.fill();g.stroke();
+   txt(g,n,X-bw/2+5,Y-3,C.tx3,F.lbl,'left');txt(g,String(v),X+bw/2-5,Y-3,C.tx,'600 11.5px "JetBrains Mono",monospace','right');g.fillStyle=C.line;g.fillRect(X-bw/2+5,Y+5,bw-10,4);g.fillStyle=C.tx;g.fillRect(X-bw/2+5,Y+5,(bw-10)*f,4)})}
+ {const [g,S]=cx($('#g-spd')),r=face(g,S),a0=135*D,a1=405*D;ticks(g,S,r-6,a0,a1,0,20,1,5,v=>v);
+  const al=a0+12.5/20*(a1-a0);g.strokeStyle=C.tx2;g.lineWidth=2;g.setLineDash([3,3]);g.beginPath();g.moveTo(S/2+(r-2)*Math.cos(al),S/2+(r-2)*Math.sin(al));g.lineTo(S/2+(r-30)*Math.cos(al),S/2+(r-30)*Math.sin(al));g.stroke();g.setLineDash([]);
+  needle(g,S,r,a0+s.spd/20*(a1-a0));txt(g,fmt(s.spd,1),S/2,S/2+34,C.tx,F.numB,'center');txt(g,'m/s · '+fmt(s.spd*3.6,0)+' km/h',S/2,S/2+50,C.tx2,F.lbl,'center');txt(g,'max Loiter 12,5',S/2,S/2-30,C.tx3,F.lbl,'center')}
+ {const [g,S]=cx($('#g-alt')),r=face(g,S),a0=135*D,a1=405*D,sc=altScale(s),fs=sc.fs,maj=niceStep(fs/6),mn=maj/5,dec=maj<1?1:0;
+  ticks(g,S,r-6,a0,a1,0,fs,mn,maj,v=>fmt(v,dec));if(!sc.auto)bug(g,S,r-8,(a0+a1)/2,C.tgt);needle(g,S,r,a0+clamp(s.alt/fs,0,1)*(a1-a0));
+  g.fillStyle=C.panel;g.strokeStyle=C.line2;g.lineWidth=1;g.beginPath();g.roundRect(S/2-36,S/2+20,72,26,4);g.fill();g.stroke();txt(g,fmt(s.alt,s.alt<10?2:1)+' m',S/2,S/2+38,C.tx,F.numB,'center');
+  if(sc.auto)txt(g,'scala automatica',S/2,S/2-28,C.tx3,F.lbl,'center');else txt(g,'obiettivo '+fmt(s.tgt,s.tgt<10?1:0)+' m',S/2,S/2-28,C.tgt,F.lbl,'center');
+  txt(g,'0 – '+fmt(fs,fs<10?1:0)+' m',S/2,S/2+r-6,C.tx3,F.lbl,'center')}
+ {const [g,S]=cx($('#g-hdg')),r=face(g,S);g.save();g.translate(S/2,S/2);g.rotate(-s.hdg*D);
+  for(let d=0;d<360;d+=5){const mj=d%30===0,l=mj?12:d%10?5:8;g.strokeStyle=mj?C.tx:C.tx3;g.lineWidth=mj?1.8:1;g.beginPath();g.moveTo(0,-(r-2));g.lineTo(0,-(r-2-l));g.stroke();
+   if(mj){const L={0:'N',90:'E',180:'S',270:'O'}[d]??String(d/10);g.font=isNaN(L)?'700 14px "Barlow Semi Condensed",sans-serif':F.num;g.fillStyle=isNaN(L)?C.tx:C.tx2;g.textAlign='center';g.fillText(L,0,-(r-28))}g.rotate(5*D)}
+  g.restore();bug(g,S,r-6,(s.brg-s.hdg-90)*D,C.tgt);
+  g.fillStyle=C.tx;g.beginPath();g.moveTo(S/2,7);g.lineTo(S/2-7,21);g.lineTo(S/2+7,21);g.closePath();g.fill();
+  g.strokeStyle=C.tx;g.lineWidth=1.8;[[-9,-9],[9,-9],[-9,9],[9,9]].forEach(q=>{g.beginPath();g.moveTo(S/2,S/2);g.lineTo(S/2+q[0],S/2+q[1]);g.stroke();g.beginPath();g.arc(S/2+q[0],S/2+q[1],4,0,TAU);g.stroke()});
+  txt(g,Math.round(s.hdg).toString().padStart(3,'0')+'°',S/2,S/2+44,C.tx,F.numB,'center')}
+ {const [g,S]=cx($('#g-vsi')),r=face(g,S),f=v=>Math.PI+v/5*.9*Math.PI;for(let v=-5;v<=5;v+=.5){const a=f(v),mj=v%1===0;g.strokeStyle=mj?C.tx:C.tx3;g.lineWidth=mj?1.8:1;g.beginPath();g.moveTo(S/2+(r-2)*Math.cos(a),S/2+(r-2)*Math.sin(a));g.lineTo(S/2+(r-(mj?12:6))*Math.cos(a),S/2+(r-(mj?12:6))*Math.sin(a));g.stroke();
+  if(mj&&(Math.abs(v)%2===1||v===0||Math.abs(v)===4))txt(g,String(Math.abs(v)),S/2+(r-24)*Math.cos(a),S/2+(r-24)*Math.sin(a)+4,C.tx2,F.num,'center')}
+  txt(g,'SALE',S/2+20,S/2-30,C.tx3,F.lbl,'center');txt(g,'SCENDE',S/2+20,S/2+40,C.tx3,F.lbl,'center');needle(g,S,r,f(clamp(s.vs,-5,5)));txt(g,(s.vs>=0?'+':'')+fmt(s.vs,1)+' m/s',S/2+18,S/2+18,C.tx,F.num,'left')}
+ {const [g,S]=cx($('#g-bat')),r=face(g,S),a0=135*D,a1=405*D;arcZone(g,S,r,a0,a1,9.6,12.6,9.6,10.5,C.warn);
+  ticks(g,S,r-6,a0,a1,9.6,12.6,.2,1,v=>fmt(v,0));needle(g,S,r,a0+(clamp(s.volt,9.6,12.6)-9.6)/3*(a1-a0));txt(g,fmt(s.volt,2)+' V',S/2,S/2+34,C.tx,F.numB,'center');txt(g,fmt(s.amp,1)+' A · '+s.pct+' %',S/2,S/2+50,C.tx2,F.lbl,'center');txt(g,Math.round(s.mah)+' mAh usati',S/2,S/2-28,C.tx3,F.lbl,'center')}}
+
+/* ---------- ciclo ---------- */
+let t0=performance.now(),prev=0;const clk0=15*3600+42*60+7;
+function frame(now){const t=(now-t0)/1000,dt=Math.min(.1,t-prev);prev=t;pushData(t);
+ try{if(cur==='panoramica')pano(t);else if(cur==='stato'){lanes('ch-gyro',BUF.g1,BUF.g2,.6,'°/s',['IMU 1 · ICM-45686','IMU 2 · LSM6DSV16X'],1);lanes('ch-baro',BUF.b1,BUF.b2,.25,'m',['BMP581','MS5611'],2)}
+  else if(cur==='accel')accel(t,dt);else if(cur==='bussola')bussola(t);else if(cur==='volo'){const s=flight(t);hud(s);map(s);instruments(s);const md=s.mode==='LOITER'?'Loiter':'Stabilize';if($('#mode').textContent!==md)$('#mode').textContent=md}}catch(err){console.error(err)}
+ if(Math.floor(t)!==Math.floor(t-dt)){const c=clk0+Math.floor(t);$('#clock').textContent=[c/3600|0,(c/60|0)%60,c%60].map(x=>String(x).padStart(2,'0')).join(':');const lv=$('.live');lv.classList.add('hb');setTimeout(()=>lv.classList.remove('hb'),150);$('#conn-rate').textContent=(50+Math.round(Math.random()*5))+' msg/s · heartbeat '+fmt(.2+Math.random()*.6)+' s'}
+ requestAnimationFrame(frame)}
+$('#sim-tgt').onchange=e=>{SIM.tgt=e.target.value===''?null:+e.target.value}; go((location.hash||'#panoramica').slice(1));requestAnimationFrame(frame);
+addEventListener('keydown',e=>{const k={'1':'panoramica','2':'stato','3':'parametri','4':'accel','5':'bussola','6':'volo'}[e.key];if(k&&!e.target.closest('input,select'))go(k)});
+</script>
+</body>
+</html>

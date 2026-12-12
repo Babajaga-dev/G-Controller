@@ -1,0 +1,25 @@
+[package]
+name = "gc-core"
+version = "0.4.8"
+edition = "2021"
+
+[dependencies]
+mavlink = { version = "0.21", features = ["mav2-message-extensions"] }
+crossbeam-channel = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+
+[features]
+sim = []
+# Ganci dei test, mai nel binario dell'applicazione: il runtime del pilota a passi con
+# l'ora data (`PilotStepper`, ora virtuale delle pressioni), il lettore del joypad a passi,
+# il panico chiesto, il segnale di vita del worker dei motori (`Command::TestKeepAlive`),
+# il silenzio del lettore a istanti virtuali (`stall_at_virtual`), il conto dei rientri in
+# Stopping della prova motori (`MotorView::stopping_entries`) e il controllo dei letterali
+# dei sorgenti (`source_text`). Solo per le prove di gc-core e di gc-app.
+test-hooks = ["sim"]
+
+[dev-dependencies]
+# I test d'integrazione usano il veicolo finto.
+gc-core = { path = ".", features = ["sim", "test-hooks"] }

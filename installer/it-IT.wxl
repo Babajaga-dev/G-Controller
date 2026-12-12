@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Testi propri dell'installatore di G-Controller, nello stesso registro dell'italiano
+     di WixUI ("Fare clic su..."), da cui vengono tutti gli altri. -->
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="it-IT" Codepage="1252">
+  <String Id="PackageDescription" Value="G-Controller, ground station per la FC_RPi3" />
+  <String Id="ShortcutDescription" Value="Ground station per la FC_RPi3" />
+  <String Id="DesktopShortcutCheckBox" Value="Crea un collegamento sul desktop" />
+  <String Id="Downgrade" Value="Sul computer è già installata una versione più recente di G-Controller. Per installare questa versione, disinstallare prima quella più recente da Impostazioni › App › App installate." />
+  <String Id="VerifyReadyDlgInstallText" Value="Fare clic su Installa per installare G-Controller. In un aggiornamento, se G-Controller è aperto verrà chiuso prima di procedere." />
+  <String Id="VerifyReadyDlgRepairText" Value="Fare clic su Ripara per ripristinare i file e i collegamenti di G-Controller. Se G-Controller è aperto verrà chiuso prima di procedere." />
+  <String Id="MaintenanceWelcomeDlgDescription" Value="L'Installazione guidata consente di riparare G-Controller o di rimuoverlo dal computer. Fare clic su Avanti per continuare oppure su Annulla per uscire dall'Installazione guidata." />
+  <String Id="VerifyReadyDlgRemoveText" Value="Fare clic su Rimuovi per disinstallare G-Controller. Se G-Controller è aperto verrà chiuso prima di procedere. Le impostazioni personali in %APPDATA%\G-Controller restano sul computer." />
+
+  <!-- Testi di WixUI che nella loro casella andrebbero a capo oltre il bordo, verrebbero
+       tagliati o entrerebbero con troppo poco margine: misurati in Tahoma 8 / Tahoma 9
+       grassetto a 96, 120 e 144 dpi. -->
+  <String Id="InstallDirDlgDescription" Value="Scegliere la cartella in cui installare G-Controller." />
+  <String Id="WaitForCostingDlgReturn" Value="&amp;Indietro" />
+  <String Id="UITextVolumeCostSize" Value="Dimensione" />
+  <String Id="ProgressTextUnregisterComPlus" Value="Annullamento della registrazione dei componenti COM+ in corso..." />
+</WixLocalization>

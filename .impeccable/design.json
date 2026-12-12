@@ -1,0 +1,1060 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T16:10:33+00:00",
+  "title": "Design System: G-Controller",
+  "extensions": {
+    "colorMeta": {
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Fondo (scuro)",
+        "canonical": "#0B1118",
+        "tonalRamp": [
+          "#182534",
+          "#2A405B",
+          "#3B5C81",
+          "#4D77A8",
+          "#7093BD",
+          "#96B0CF",
+          "#C0D0E2",
+          "#EEF2F7"
+        ]
+      },
+      "dark-rail": {
+        "role": "neutral",
+        "displayName": "Binario (scuro)",
+        "canonical": "#070C12",
+        "tonalRamp": [
+          "#152537",
+          "#25405F",
+          "#355B88",
+          "#4576B0",
+          "#6892C4",
+          "#91AFD4",
+          "#BDCFE5",
+          "#EDF2F8"
+        ]
+      },
+      "dark-panel": {
+        "role": "neutral",
+        "displayName": "Pannello (scuro)",
+        "canonical": "#101A25",
+        "tonalRamp": [
+          "#172635",
+          "#28415D",
+          "#395D84",
+          "#4A78AB",
+          "#6D94C0",
+          "#94B1D1",
+          "#BFD0E3",
+          "#EDF2F7"
+        ]
+      },
+      "dark-inset": {
+        "role": "neutral",
+        "displayName": "Incasso (scuro)",
+        "canonical": "#0C141D",
+        "tonalRamp": [
+          "#162536",
+          "#27415E",
+          "#375C85",
+          "#4877AD",
+          "#6B94C2",
+          "#93B1D2",
+          "#BED0E4",
+          "#EDF2F8"
+        ]
+      },
+      "dark-line": {
+        "role": "neutral",
+        "displayName": "Filetto (scuro)",
+        "canonical": "#1D2B3A",
+        "tonalRamp": [
+          "#1A2633",
+          "#2C4258",
+          "#3F5D7E",
+          "#5279A3",
+          "#7495B9",
+          "#99B2CC",
+          "#C2D1E0",
+          "#EEF2F6"
+        ]
+      },
+      "dark-line-strong": {
+        "role": "neutral",
+        "displayName": "Filetto Forte (scuro)",
+        "canonical": "#2A3B4E",
+        "tonalRamp": [
+          "#1B2632",
+          "#2E4156",
+          "#425D7B",
+          "#56789F",
+          "#7795B6",
+          "#9CB1C9",
+          "#C3D0DF",
+          "#EEF2F6"
+        ]
+      },
+      "dark-text": {
+        "role": "neutral",
+        "displayName": "Testo (scuro)",
+        "canonical": "#D8E4EE",
+        "tonalRamp": [
+          "#172835",
+          "#28455C",
+          "#396283",
+          "#4A7FAA",
+          "#6D9AC0",
+          "#94B5D1",
+          "#BFD3E3",
+          "#EDF3F7"
+        ]
+      },
+      "dark-text-2": {
+        "role": "neutral",
+        "displayName": "Testo 2 (scuro)",
+        "canonical": "#93A5B7",
+        "tonalRamp": [
+          "#1F262E",
+          "#354250",
+          "#4B5E71",
+          "#627A93",
+          "#8296AB",
+          "#A3B2C2",
+          "#C8D1DA",
+          "#F0F2F5"
+        ]
+      },
+      "dark-text-3": {
+        "role": "neutral",
+        "displayName": "Testo 3 (scuro)",
+        "canonical": "#8798AA",
+        "tonalRamp": [
+          "#20262D",
+          "#37424E",
+          "#4E5E6E",
+          "#667A8F",
+          "#8596A8",
+          "#A5B2C0",
+          "#C9D1D9",
+          "#F0F2F4"
+        ]
+      },
+      "dark-set": {
+        "role": "primary",
+        "displayName": "Ciano Impostato",
+        "canonical": "#2FD3C6",
+        "tonalRamp": [
+          "#0D3F3B",
+          "#176D67",
+          "#219C92",
+          "#2BCABD",
+          "#52DAD0",
+          "#81E4DC",
+          "#B3EFEA",
+          "#EAFBF9"
+        ]
+      },
+      "dark-set-ink": {
+        "role": "primary",
+        "displayName": "Inchiostro su Impostato (scuro)",
+        "canonical": "#04201D",
+        "tonalRamp": [
+          "#08443E",
+          "#0F766B",
+          "#15A898",
+          "#1BDAC5",
+          "#45E8D6",
+          "#77EEE1",
+          "#ADF5ED",
+          "#E8FCFA"
+        ]
+      },
+      "dark-set-soft": {
+        "role": "primary",
+        "displayName": "Impostato Tenue (scuro)",
+        "canonical": "rgba(47,211,198,.12)"
+      },
+      "dark-target": {
+        "role": "secondary",
+        "displayName": "Magenta Obiettivo (scuro)",
+        "canonical": "#E46AD6",
+        "tonalRamp": [
+          "#410C3B",
+          "#701466",
+          "#A01D91",
+          "#CF26BC",
+          "#DF4ECE",
+          "#E87DDB",
+          "#F1B1EA",
+          "#FBE9F9"
+        ]
+      },
+      "dark-ok": {
+        "role": "tertiary",
+        "displayName": "Verde Fatto (scuro)",
+        "canonical": "#3BE08A",
+        "tonalRamp": [
+          "#0A4225",
+          "#127240",
+          "#1AA35B",
+          "#21D377",
+          "#4AE293",
+          "#7BEAB0",
+          "#B0F2D0",
+          "#E9FCF2"
+        ]
+      },
+      "dark-warn": {
+        "role": "tertiary",
+        "displayName": "Ambra Attenzione (scuro)",
+        "canonical": "#FFB547",
+        "tonalRamp": [
+          "#4C2E00",
+          "#854F00",
+          "#BD7100",
+          "#F59200",
+          "#FFAB2E",
+          "#FFC166",
+          "#FFDAA3",
+          "#FFF5E5"
+        ]
+      },
+      "dark-bad": {
+        "role": "tertiary",
+        "displayName": "Rosso Da Fare (scuro)",
+        "canonical": "#FF5A5F",
+        "tonalRamp": [
+          "#4C0002",
+          "#850004",
+          "#BD0006",
+          "#F50007",
+          "#FF2E34",
+          "#FF666B",
+          "#FFA3A6",
+          "#FFE5E6"
+        ]
+      },
+      "dark-off": {
+        "role": "tertiary",
+        "displayName": "Grigio Bloccato (scuro)",
+        "canonical": "#93A5B7",
+        "tonalRamp": [
+          "#1F262E",
+          "#354250",
+          "#4B5E71",
+          "#627A93",
+          "#8296AB",
+          "#A3B2C2",
+          "#C8D1DA",
+          "#F0F2F5"
+        ]
+      },
+      "dark-sky": {
+        "role": "neutral",
+        "displayName": "Cielo (scuro)",
+        "canonical": "#2C5F8E",
+        "tonalRamp": [
+          "#12273A",
+          "#1F4465",
+          "#2D6090",
+          "#3A7DBB",
+          "#5F99CE",
+          "#8AB4DB",
+          "#B9D2E9",
+          "#ECF3F9"
+        ]
+      },
+      "dark-ground": {
+        "role": "neutral",
+        "displayName": "Terra (scuro)",
+        "canonical": "#6A4A2C",
+        "tonalRamp": [
+          "#362616",
+          "#5E4127",
+          "#855D37",
+          "#AD7948",
+          "#C2956B",
+          "#D2B193",
+          "#E4D0BE",
+          "#F8F2ED"
+        ]
+      },
+      "dark-map-land": {
+        "role": "neutral",
+        "displayName": "Mappa Terreno (scuro)",
+        "canonical": "#13202B",
+        "tonalRamp": [
+          "#172735",
+          "#29445C",
+          "#3A6183",
+          "#4B7EAA",
+          "#6E9ABF",
+          "#95B5D0",
+          "#BFD3E3",
+          "#EDF3F7"
+        ]
+      },
+      "dark-map-field": {
+        "role": "neutral",
+        "displayName": "Mappa Campo (scuro)",
+        "canonical": "#172836",
+        "tonalRamp": [
+          "#172836",
+          "#28455D",
+          "#386284",
+          "#497FAC",
+          "#6C9BC1",
+          "#94B5D1",
+          "#BFD3E4",
+          "#EDF3F7"
+        ]
+      },
+      "dark-map-field-2": {
+        "role": "neutral",
+        "displayName": "Mappa Campo 2 (scuro)",
+        "canonical": "#1A2E26",
+        "tonalRamp": [
+          "#1C3128",
+          "#305546",
+          "#447964",
+          "#589C81",
+          "#79B39C",
+          "#9DC8B7",
+          "#C4DED4",
+          "#EFF6F3"
+        ]
+      },
+      "dark-map-road": {
+        "role": "neutral",
+        "displayName": "Mappa Strada (scuro)",
+        "canonical": "#2A3B4E",
+        "tonalRamp": [
+          "#1B2632",
+          "#2E4156",
+          "#425D7B",
+          "#56789F",
+          "#7795B6",
+          "#9CB1C9",
+          "#C3D0DF",
+          "#EEF2F6"
+        ]
+      },
+      "dark-map-water": {
+        "role": "neutral",
+        "displayName": "Mappa Acqua (scuro)",
+        "canonical": "#122B44",
+        "tonalRamp": [
+          "#10263C",
+          "#1C4269",
+          "#275E95",
+          "#337AC2",
+          "#5A96D3",
+          "#86B2DF",
+          "#B6D1EC",
+          "#EBF2FA"
+        ]
+      },
+      "dark-video": {
+        "role": "neutral",
+        "displayName": "Video (scuro)",
+        "canonical": "#05080C",
+        "tonalRamp": [
+          "#172436",
+          "#273E5E",
+          "#385985",
+          "#4873AD",
+          "#6B90C2",
+          "#93AED2",
+          "#BECEE4",
+          "#EDF2F8"
+        ]
+      },
+      "light-bg": {
+        "role": "neutral",
+        "displayName": "Fondo (chiaro)",
+        "canonical": "#F3F4F6",
+        "tonalRamp": [
+          "#21242C",
+          "#393F4C",
+          "#515A6C",
+          "#69758C",
+          "#8891A5",
+          "#A8AFBD",
+          "#CBCFD8",
+          "#F0F2F4"
+        ]
+      },
+      "light-rail": {
+        "role": "neutral",
+        "displayName": "Binario (chiaro)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "light-panel": {
+        "role": "neutral",
+        "displayName": "Pannello (chiaro)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "light-inset": {
+        "role": "neutral",
+        "displayName": "Incasso (chiaro)",
+        "canonical": "#F6F7F9",
+        "tonalRamp": [
+          "#1F242E",
+          "#353E50",
+          "#4B5871",
+          "#627293",
+          "#828FAB",
+          "#A3ADC2",
+          "#C8CEDA",
+          "#F0F1F5"
+        ]
+      },
+      "light-line": {
+        "role": "neutral",
+        "displayName": "Filetto (chiaro)",
+        "canonical": "#D6DAE0",
+        "tonalRamp": [
+          "#21252C",
+          "#39404C",
+          "#515C6B",
+          "#69778B",
+          "#8894A5",
+          "#A8B0BD",
+          "#CBD0D7",
+          "#F0F2F4"
+        ]
+      },
+      "light-line-strong": {
+        "role": "neutral",
+        "displayName": "Filetto Forte (chiaro)",
+        "canonical": "#C3CAD3",
+        "tonalRamp": [
+          "#20262C",
+          "#38414C",
+          "#505D6D",
+          "#68788D",
+          "#8694A7",
+          "#A7B1BE",
+          "#CAD0D8",
+          "#F0F2F4"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Testo (chiaro)",
+        "canonical": "#14181D",
+        "tonalRamp": [
+          "#1F252D",
+          "#36414E",
+          "#4D5C70",
+          "#647891",
+          "#8394AA",
+          "#A4B1C1",
+          "#C9D0DA",
+          "#F0F2F5"
+        ]
+      },
+      "light-text-2": {
+        "role": "neutral",
+        "displayName": "Testo 2 (chiaro)",
+        "canonical": "#566272",
+        "tonalRamp": [
+          "#21252C",
+          "#39414C",
+          "#515C6C",
+          "#69788C",
+          "#8894A5",
+          "#A8B1BD",
+          "#CBD0D8",
+          "#F0F2F4"
+        ]
+      },
+      "light-text-3": {
+        "role": "neutral",
+        "displayName": "Testo 3 (chiaro)",
+        "canonical": "#6B7684",
+        "tonalRamp": [
+          "#22262A",
+          "#3B4149",
+          "#545D68",
+          "#6E7987",
+          "#8C95A1",
+          "#AAB2BB",
+          "#CCD1D6",
+          "#F1F2F4"
+        ]
+      },
+      "light-set": {
+        "role": "primary",
+        "displayName": "Blu Impostato",
+        "canonical": "#1F6FEB",
+        "tonalRamp": [
+          "#061F46",
+          "#0B367A",
+          "#0F4DAD",
+          "#1464E1",
+          "#3F84EE",
+          "#73A5F2",
+          "#ABC9F7",
+          "#E8F0FD"
+        ]
+      },
+      "light-set-ink": {
+        "role": "primary",
+        "displayName": "Inchiostro su Impostato (chiaro)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "light-set-soft": {
+        "role": "primary",
+        "displayName": "Impostato Tenue (chiaro)",
+        "canonical": "rgba(31,111,235,.10)"
+      },
+      "light-target": {
+        "role": "secondary",
+        "displayName": "Magenta Obiettivo (chiaro)",
+        "canonical": "#A82596",
+        "tonalRamp": [
+          "#3F0E38",
+          "#6D1861",
+          "#9B228A",
+          "#C92CB3",
+          "#D954C7",
+          "#E382D6",
+          "#EEB4E6",
+          "#FAEAF8"
+        ]
+      },
+      "light-ok": {
+        "role": "tertiary",
+        "displayName": "Verde Fatto (chiaro)",
+        "canonical": "#17803F",
+        "tonalRamp": [
+          "#0C4120",
+          "#147037",
+          "#1DA04F",
+          "#25D066",
+          "#4EDF85",
+          "#7DE8A6",
+          "#B1F1CA",
+          "#E9FBF0"
+        ]
+      },
+      "light-warn": {
+        "role": "tertiary",
+        "displayName": "Ambra Attenzione (chiaro)",
+        "canonical": "#A35A00",
+        "tonalRamp": [
+          "#4C2A00",
+          "#854900",
+          "#BD6800",
+          "#F58700",
+          "#FFA12E",
+          "#FFBA66",
+          "#FFD6A3",
+          "#FFF4E5"
+        ]
+      },
+      "light-bad": {
+        "role": "tertiary",
+        "displayName": "Rosso Da Fare (chiaro)",
+        "canonical": "#C42B2F",
+        "tonalRamp": [
+          "#3F0E0F",
+          "#6D181A",
+          "#9B2225",
+          "#C92C30",
+          "#D95457",
+          "#E38284",
+          "#EEB4B5",
+          "#FAEAEB"
+        ]
+      },
+      "light-off": {
+        "role": "tertiary",
+        "displayName": "Grigio Bloccato (chiaro)",
+        "canonical": "#6B7684",
+        "tonalRamp": [
+          "#22262A",
+          "#3B4149",
+          "#545D68",
+          "#6E7987",
+          "#8C95A1",
+          "#AAB2BB",
+          "#CCD1D6",
+          "#F1F2F4"
+        ]
+      },
+      "light-sky": {
+        "role": "neutral",
+        "displayName": "Cielo (chiaro)",
+        "canonical": "#4F8FCB",
+        "tonalRamp": [
+          "#11273B",
+          "#1E4366",
+          "#2B6092",
+          "#387DBD",
+          "#5E98CF",
+          "#89B4DC",
+          "#B8D2EA",
+          "#EBF2F9"
+        ]
+      },
+      "light-ground": {
+        "role": "neutral",
+        "displayName": "Terra (chiaro)",
+        "canonical": "#9A6B3F",
+        "tonalRamp": [
+          "#362616",
+          "#5E4126",
+          "#865D37",
+          "#AE7947",
+          "#C2956B",
+          "#D3B192",
+          "#E4D0BE",
+          "#F8F2ED"
+        ]
+      },
+      "light-map-land": {
+        "role": "neutral",
+        "displayName": "Mappa Terreno (chiaro)",
+        "canonical": "#EEF0EA",
+        "tonalRamp": [
+          "#282D20",
+          "#464D37",
+          "#646E4F",
+          "#818F66",
+          "#9CA885",
+          "#B7BFA6",
+          "#D4D9C9",
+          "#F3F4F0"
+        ]
+      },
+      "light-map-field": {
+        "role": "neutral",
+        "displayName": "Mappa Campo (chiaro)",
+        "canonical": "#E3E9DC",
+        "tonalRamp": [
+          "#272F1E",
+          "#435133",
+          "#607449",
+          "#7D965E",
+          "#98AE7F",
+          "#B4C4A1",
+          "#D2DCC7",
+          "#F2F5EF"
+        ]
+      },
+      "light-map-field-2": {
+        "role": "neutral",
+        "displayName": "Mappa Campo 2 (chiaro)",
+        "canonical": "#DCE6D8",
+        "tonalRamp": [
+          "#232F1E",
+          "#3C5134",
+          "#56734A",
+          "#6F9560",
+          "#8DAD80",
+          "#ABC3A2",
+          "#CDDBC7",
+          "#F1F5EF"
+        ]
+      },
+      "light-map-road": {
+        "role": "neutral",
+        "displayName": "Mappa Strada (chiaro)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5E5E5E",
+          "#7A7A7A",
+          "#969696",
+          "#B2B2B2",
+          "#D1D1D1",
+          "#F2F2F2"
+        ]
+      },
+      "light-map-water": {
+        "role": "neutral",
+        "displayName": "Mappa Acqua (chiaro)",
+        "canonical": "#CFE0F2",
+        "tonalRamp": [
+          "#10263C",
+          "#1C4168",
+          "#285D94",
+          "#3478C1",
+          "#5A95D2",
+          "#87B1DE",
+          "#B7D0EB",
+          "#EBF2FA"
+        ]
+      },
+      "light-video": {
+        "role": "neutral",
+        "displayName": "Video (chiaro)",
+        "canonical": "#0B1118",
+        "tonalRamp": [
+          "#182534",
+          "#2A405B",
+          "#3B5C81",
+          "#4D77A8",
+          "#7093BD",
+          "#96B0CF",
+          "#C0D0E2",
+          "#EEF2F7"
+        ]
+      },
+      "hud-ink": {
+        "role": "neutral",
+        "displayName": "HUD Ink",
+        "canonical": "#F2F7FB",
+        "tonalRamp": [
+          "#12293A",
+          "#1F4665",
+          "#2C6490",
+          "#3A82BB",
+          "#5F9DCE",
+          "#8AB7DB",
+          "#B9D4E9",
+          "#EBF3F9"
+        ]
+      },
+      "hud-halo": {
+        "role": "neutral",
+        "displayName": "HUD Halo",
+        "canonical": "rgba(5,8,12,.72)"
+      },
+      "hud-band": {
+        "role": "neutral",
+        "displayName": "HUD Band",
+        "canonical": "rgba(5,8,12,.42)"
+      },
+      "hud-readout": {
+        "role": "neutral",
+        "displayName": "HUD Readout",
+        "canonical": "rgba(5,8,12,.9)"
+      },
+      "hud-target": {
+        "role": "secondary",
+        "displayName": "HUD Target",
+        "canonical": "#E46AD6",
+        "tonalRamp": [
+          "#410C3B",
+          "#701466",
+          "#A01D91",
+          "#CF26BC",
+          "#DF4ECE",
+          "#E87DDB",
+          "#F1B1EA",
+          "#FBE9F9"
+        ]
+      },
+      "hud-warn": {
+        "role": "tertiary",
+        "displayName": "HUD Warn",
+        "canonical": "#FFB547",
+        "tonalRamp": [
+          "#4C2E00",
+          "#854F00",
+          "#BD7100",
+          "#F59200",
+          "#FFAB2E",
+          "#FFC166",
+          "#FFDAA3",
+          "#FFF5E5"
+        ]
+      },
+      "hud-bad": {
+        "role": "tertiary",
+        "displayName": "HUD Bad",
+        "canonical": "#FF5A5F",
+        "tonalRamp": [
+          "#4C0002",
+          "#850004",
+          "#BD0006",
+          "#F50007",
+          "#FF2E34",
+          "#FF666B",
+          "#FFA3A6",
+          "#FFE5E6"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "page-title": {
+        "displayName": "Titolo pagina",
+        "purpose": "Nome della schermata nella barra in alto."
+      },
+      "panel-title": {
+        "displayName": "Titolo pannello",
+        "purpose": "Titolo in frase intera di ogni pannello."
+      },
+      "row-title": {
+        "displayName": "Titolo riga",
+        "purpose": "Voci della lista pronto al volo."
+      },
+      "body": {
+        "displayName": "Testo",
+        "purpose": "Testo base."
+      },
+      "body-sm": {
+        "displayName": "Testo piccolo",
+        "purpose": "Celle di tabella, righe, pill."
+      },
+      "caption": {
+        "displayName": "Nota",
+        "purpose": "Descrizioni, note, striscia dei messaggi."
+      },
+      "label": {
+        "displayName": "Etichetta",
+        "purpose": "Nomi di grandezze, gruppi della navigazione, intestazioni; maiuscolo spaziato."
+      },
+      "chip": {
+        "displayName": "Pastiglia",
+        "purpose": "Pastiglie di stato e pill di armamento; maiuscolo."
+      },
+      "hud-mode": {
+        "displayName": "Modo HUD",
+        "purpose": "Modo di volo nell'angolo dell'HUD."
+      },
+      "number": {
+        "displayName": "Numero",
+        "purpose": "Ogni numero, nome di parametro, orario; cifre tabellari."
+      },
+      "number-readout": {
+        "displayName": "Lettura",
+        "purpose": "Valore centrale dei quadranti e delle finestrelle HUD."
+      }
+    },
+    "shadows": [],
+    "strokes": [
+      {
+        "name": "hairline",
+        "value": "1px",
+        "purpose": "Filetti, bordi di pannelli e controlli."
+      },
+      {
+        "name": "drone",
+        "value": "1.6px",
+        "purpose": "Linea del drone vettoriale (1.1px nelle miniature)."
+      },
+      {
+        "name": "gauge-frame",
+        "value": "3px",
+        "purpose": "Cornice dei quadranti, lancetta, anello di tenuta."
+      },
+      {
+        "name": "tick-major",
+        "value": "1.8px",
+        "purpose": "Tacche maggiori; le minori 1px."
+      },
+      {
+        "name": "hud-halo",
+        "value": "+2.4px",
+        "purpose": "Contorno scuro sotto le linee HUD; 3.5px sotto il testo."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover",
+        "value": "150ms ease",
+        "purpose": "Fondo, colore e bordo al passaggio."
+      },
+      {
+        "name": "screen-in",
+        "value": "200ms ease-out, opacita 0->1 e spostamento 4px->0",
+        "purpose": "Ingresso di una schermata."
+      },
+      {
+        "name": "rail-collapse",
+        "value": "200ms ease-out",
+        "purpose": "Binario da 232 a 64 px entrando nella schermata di volo."
+      },
+      {
+        "name": "progress",
+        "value": "300ms",
+        "purpose": "Larghezza delle barre di avanzamento."
+      },
+      {
+        "name": "heartbeat",
+        "value": "150ms",
+        "purpose": "Punto del collegamento che si accende a ogni heartbeat."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "hud-corners",
+        "value": "760px",
+        "purpose": "Sotto questa larghezza l'HUD nasconde i dati negli angoli."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Pulsante principale",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Una sola azione che fa avanzare per pannello.",
+      "html": "<button class=\"ds-btn-pri\">Calibra ora</button>",
+      "css": ".ds-btn-pri{height:32px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:6px;border:1px solid #2FD3C6;background:#2FD3C6;color:#04201D;font-family:'Barlow','Segoe UI',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:filter .15s}.ds-btn-pri:hover{filter:brightness(1.08)}.ds-btn-pri:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}.ds-btn-pri:disabled{opacity:.45;cursor:not-allowed;filter:none}"
+    },
+    {
+      "name": "Pulsante",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Azione secondaria su fondo pannello.",
+      "html": "<button class=\"ds-btn\">Lascia com’è</button>",
+      "css": ".ds-btn{height:32px;display:inline-flex;align-items:center;gap:7px;padding:0 14px;border-radius:6px;border:1px solid #2A3B4E;background:#101A25;color:#D8E4EE;font-family:'Barlow','Segoe UI',sans-serif;font-weight:600;font-size:13px;cursor:pointer;transition:border-color .15s}.ds-btn:hover{border-color:#2FD3C6}.ds-btn:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}"
+    },
+    {
+      "name": "Pastiglie di stato",
+      "kind": "chip",
+      "refersTo": "chip-ok",
+      "description": "Stato sempre con icona e parola; set conta le modifiche.",
+      "html": "<span class=\"ds-chip ds-ok\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7\"/></svg>Fatto</span> <span class=\"ds-chip ds-warn\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4a8 8 0 010 16z\" fill=\"currentColor\" stroke=\"none\"/></svg>Da completare</span> <span class=\"ds-chip ds-bad\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg>Da fare</span> <span class=\"ds-chip ds-off\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M6 12h12\"/></svg>Bloccato</span> <span class=\"ds-chip ds-set\">3</span>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:11px;letter-spacing:.07em;text-transform:uppercase}.ds-ok{color:#3BE08A;background:rgba(59,224,138,.14)}.ds-warn{color:#FFB547;background:rgba(255,181,71,.15)}.ds-bad{color:#FF5A5F;background:rgba(255,90,95,.14)}.ds-off{color:#93A5B7;background:rgba(147,165,183,.14)}.ds-set{color:#2FD3C6;background:rgba(47,211,198,.12);font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Voce di navigazione",
+      "kind": "nav",
+      "refersTo": "nav-item-active",
+      "description": "Pezzo della configurazione con numero e icona di stato.",
+      "html": "<div class=\"ds-nav-wrap\"><button class=\"ds-nav ds-on\"><span class=\"ds-k\">2</span>Accelerometri<span class=\"ds-st\" style=\"color:#FFB547\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"><circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 4a8 8 0 010 16z\" fill=\"currentColor\" stroke=\"none\"/></svg></span></button><button class=\"ds-nav\"><span class=\"ds-k\">3</span>Bussola<span class=\"ds-st\" style=\"color:#FF5A5F\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></span></button></div>",
+      "css": ".ds-nav-wrap{background:#070C12;padding:8px;width:232px}.ds-nav{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;width:100%;border:0;border-radius:5px;background:none;color:#93A5B7;font-family:'Barlow','Segoe UI',sans-serif;font-size:14px;text-align:left;cursor:pointer;transition:background .15s,color .15s}.ds-nav:hover{background:rgba(47,211,198,.12);color:#D8E4EE}.ds-nav:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}.ds-nav.ds-on{background:rgba(47,211,198,.12);color:#2FD3C6;font-weight:600}.ds-k{width:30px;font-size:12px;color:#8798AA;font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;}.ds-st{margin-left:auto;display:flex}"
+    },
+    {
+      "name": "Campo parametro",
+      "kind": "input",
+      "refersTo": "param-input-modified",
+      "description": "Valore modificato in ciano con il vecchio valore barrato.",
+      "html": "<span class=\"ds-was\">3300</span><input class=\"ds-pv ds-mod\" value=\"5000\"> <input class=\"ds-pv\" value=\"10,5\">",
+      "css": ".ds-was{color:#8798AA;text-decoration:line-through;font-size:11.5px;margin-right:6px;font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;}.ds-pv{width:96px;height:28px;border:1px solid #2A3B4E;border-radius:5px;background:#0C141D;color:#D8E4EE;padding:0 8px;text-align:right;font-size:13px;font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;}.ds-pv:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}.ds-pv.ds-mod{border-color:#2FD3C6;color:#2FD3C6;background:rgba(47,211,198,.12);font-weight:600}"
+    },
+    {
+      "name": "Filtro",
+      "kind": "chip",
+      "refersTo": "filter-active",
+      "description": "Filtri della tabella parametri con conteggio.",
+      "html": "<button class=\"ds-f ds-on\">Batteria <span>9</span></button> <button class=\"ds-f\">Motori <span>24</span></button>",
+      "css": ".ds-f{height:28px;padding:0 10px;border-radius:14px;border:1px solid #1D2B3A;background:#101A25;color:#93A5B7;font-family:'Barlow','Segoe UI',sans-serif;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.ds-f span{color:#8798AA;font-size:11.5px;font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;}.ds-f:hover{border-color:#2FD3C6}.ds-f:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}.ds-f.ds-on{border-color:#2FD3C6;color:#2FD3C6;background:rgba(47,211,198,.12);font-weight:600}"
+    },
+    {
+      "name": "Pill di armamento",
+      "kind": "chip",
+      "refersTo": "pill-armed",
+      "description": "Armato in rosso pieno con lucchetto, disarmato neutro.",
+      "html": "<span class=\"ds-pill ds-hot\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/></svg>Armato</span> <span class=\"ds-pill\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"11\" width=\"14\" height=\"10\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 018 0v3\"/></svg>Disarmato</span>",
+      "css": ".ds-pill{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 11px;border:1px solid #1D2B3A;border-radius:6px;background:#101A25;color:#93A5B7;font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}.ds-pill.ds-hot{background:#FF5A5F;border-color:#FF5A5F;color:#fff}"
+    },
+    {
+      "name": "Lista pronto al volo",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Pannello con la prossima cosa da fare evidenziata.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-ph\">Pronto al volo?<span>1 di 9 fatti</span></div><div class=\"ds-ck\"><span class=\"ds-n\">1</span><b>Telaio e verso della scheda</b><span class=\"ds-chip-ok\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7\"/></svg>Fatto</span></div><div class=\"ds-ck ds-next\"><span class=\"ds-n\">2</span><b>Accelerometri</b><button class=\"ds-go\">Calibra ora</button></div></div>",
+      "css": ".ds-panel{background:#101A25;border:1px solid #1D2B3A;border-radius:8px;color:#D8E4EE;font-family:'Barlow','Segoe UI',sans-serif;width:460px;overflow:hidden}.ds-ph{padding:14px 16px 10px;font-weight:600;font-size:15.5px;display:flex;gap:10px;align-items:baseline}.ds-ph span{font-weight:400;font-size:12.5px;color:#93A5B7}.ds-ck{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #1D2B3A;font-size:14.5px}.ds-ck b{font-weight:600}.ds-ck.ds-next{background:rgba(47,211,198,.12)}.ds-n{width:28px;color:#8798AA;font-size:12px;font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;}.ds-chip-ok{margin-left:auto;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;color:#3BE08A;background:rgba(59,224,138,.14);font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:700;font-size:11px;letter-spacing:.07em;text-transform:uppercase}.ds-go{margin-left:auto;height:32px;padding:0 14px;border-radius:6px;border:1px solid #2FD3C6;background:#2FD3C6;color:#04201D;font-weight:600;font-size:13px;cursor:pointer}.ds-go:hover{filter:brightness(1.08)}.ds-go:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}"
+    },
+    {
+      "name": "Quadrante della quota",
+      "kind": "custom",
+      "description": "Fondo scala 2 x obiettivo, obiettivo magenta a ore 12.",
+      "html": "<div class=\"ds-g\"><svg viewBox=\"0 0 160 160\" width=\"160\" height=\"160\"><circle cx=\"80\" cy=\"80\" r=\"77\" fill=\"#0C141D\" stroke=\"#2A3B4E\" stroke-width=\"3\"/><path d=\"M28.4 131.6A73 73 0 1 1 131.6 131.6\" fill=\"none\" stroke=\"#8798AA\" stroke-width=\"6\" stroke-dasharray=\"1 8.6\"/><rect x=\"76\" y=\"6\" width=\"8\" height=\"10\" fill=\"#E46AD6\"/><line x1=\"80\" y1=\"80\" x2=\"40\" y2=\"58\" stroke=\"#D8E4EE\" stroke-width=\"3\" stroke-linecap=\"round\"/><circle cx=\"80\" cy=\"80\" r=\"5\" fill=\"#D8E4EE\"/><text x=\"80\" y=\"54\" text-anchor=\"middle\" class=\"ds-gt\">OBIETTIVO 25 M</text><rect x=\"44\" y=\"100\" width=\"72\" height=\"26\" rx=\"4\" fill=\"#101A25\" stroke=\"#2A3B4E\"/><text x=\"80\" y=\"118\" text-anchor=\"middle\" class=\"ds-gv\">18,4 m</text></svg><span class=\"ds-gl\">Quota dal decollo</span><span class=\"ds-gs\">barometri + GPS</span></div>",
+      "css": ".ds-g{display:inline-flex;flex-direction:column;align-items:center;background:#101A25;border:1px solid #1D2B3A;border-radius:8px;padding:8px}.ds-gt{font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:11px;fill:#E46AD6;letter-spacing:.06em}.ds-gv{font-family:'JetBrains Mono',Consolas,monospace;font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;fill:#D8E4EE}.ds-gl{margin-top:8px;font-family:'Barlow Semi Condensed','Arial Narrow',sans-serif;font-weight:600;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:#93A5B7}.ds-gs{font-size:12px;color:#8798AA;margin-top:3px;font-family:'Barlow','Segoe UI',sans-serif;}"
+    },
+    {
+      "name": "Divisore trascinabile",
+      "kind": "custom",
+      "description": "Maniglia tra mappa, HUD e strumenti; ciano al passaggio.",
+      "html": "<div class=\"ds-split\" tabindex=\"0\"><i></i></div>",
+      "css": ".ds-split{width:14px;height:120px;display:flex;align-items:center;justify-content:center;cursor:col-resize;background:#0B1118}.ds-split i{display:block;width:4px;height:56px;border-radius:3px;background:#2A3B4E;transition:background .15s}.ds-split:hover i,.ds-split:focus-visible i{background:#2FD3C6}.ds-split:focus-visible{outline:2px solid #2FD3C6;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Legenda Fissa",
+    "overview": "G-Controller parla la lingua dei colori dell'avionica: ogni colore ha un significato fisso e lo mantiene in ogni schermata, in tutti e due i temi. Ciano (scuro) o blu (chiaro) vuol dire valore impostato o selezionato; magenta vuol dire obiettivo o consigliato; verde, ambra e rosso vogliono dire stato. Tutto il resto è neutro: fondo, pannelli, filetti, testo in tre gradi. Chi impara la legenda in una schermata la sa leggere in tutte.\n\nLa densità è da strumento di lavoro, non da Mission Planner: pannelli con un titolo in frase intera, righe da 28-34 px, una sola idea per pannello, e ogni numero con la sua unità e la sua provenienza. Il materiale è piatto: strati di tono (fondo, pannello, incasso) separati da filetti di 1 px, nessuna sfumatura, nessun bagliore. Le uniche superfici colorate fuori dalla legenda sono quelle che il mondo dell'avionica porta con sé: cielo e terra dell'orizzonte artificiale e i campi della mappa.\n\nIl pezzo che si ricorda è il disegno dal vivo: il drone in linea vettoriale che si muove con l'assetto vero, con la sagoma dell'obiettivo tratteggiata in magenta e l'anello di tenuta. Ogni valore mostrato arriva da MAVLink, da un parametro o da un calcolo di G-Controller su quei dati; senza dato si mostra un trattino.",
+    "keyCharacteristics": [
+      "Colore solo come significato: legenda fissa a cinque voci, resto neutro.",
+      "Due temi con la stessa grammatica: notte blu e ciano, campo chiaro ad alto contrasto e blu.",
+      "Etichette in maiuscoletto spaziato Barlow Semi Condensed, numeri JetBrains Mono tabellari con virgola decimale.",
+      "Piatto: strati di tono e filetti di 1 px, angoli da 4 a 8 px.",
+      "Disegni dal vivo col painter (drone, sfera della bussola, HUD, strumenti), tutti in linea neutra con gli accenti della legenda."
+    ],
+    "rules": [
+      {
+        "name": "The Legenda Fissa Rule",
+        "body": "Ciano/blu = impostato o selezionato; magenta = obiettivo o consigliato; verde, ambra, rosso = stato. Nessun'altra tinta porta significato, e nessuna di queste viene usata per decorare.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stato con Icona e Parola Rule",
+        "body": "Verde, ambra e rosso non compaiono mai da soli: sempre con un'icona (spunta, mezzo cerchio, croce, trattino, triangolo, lucchetto) e una parola. Chi non distingue i colori legge la parola.",
+        "section": "colors"
+      },
+      {
+        "name": "The Assi Neutri Rule",
+        "body": "Gli assi X/Y/Z e l'identità delle due IMU sono neutri ed etichettati: X in testo pieno con \"avanti\", Y e Z in testo 2; IMU 1 freccia piena, IMU 2 freccia tratteggiata. Mai un colore per asse o per sensore.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cifre Tabellari Rule",
+        "body": "Ogni numero è in JetBrains Mono con cifre tabellari, virgola decimale e il vero segno meno (U+2212); i decimali sono fissi per grandezza così le cifre non ballano.",
+        "section": "typography"
+      },
+      {
+        "name": "The Etichetta Nomina un Dato Rule",
+        "body": "Il maiuscoletto spaziato nomina una grandezza, un gruppo o una colonna. Non sta mai sopra un titolo di pannello come occhiello.",
+        "section": "typography"
+      },
+      {
+        "name": "The Piano Unico Rule",
+        "body": "Niente sfumature, niente bagliori, niente sfocature: ogni effetto è un riempimento pieno, un filetto o un contorno, così che il painter di egui lo rifaccia identico.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** usare `*-set` solo per ciò che è impostato, selezionato o in corso di impostazione, e `*-target` solo per obiettivi e valori consigliati.",
+      "**Do** accompagnare ogni verde, ambra o rosso con un'icona a linea e una parola.",
+      "**Do** scrivere ogni numero in JetBrains Mono tabellare con virgola decimale, unità a fianco, e un trattino \"—\" quando il dato non c'è.",
+      "**Do** dire sotto ogni strumento e accanto a ogni controllo da dove arriva il valore (flusso MAVLink, parametro, calcolo).",
+      "**Do** costruire la profondità con strati di tono e filetti di 1 px, angoli da 4 a 8 px.",
+      "**Do** disegnare drone, assi e vettori in linea neutra, con IMU 1 piena e IMU 2 tratteggiata."
+    ],
+    "donts": [
+      "**Don't** colorare gli assi X/Y/Z o le due IMU.",
+      "**Don't** usare ciano, magenta o i colori di stato per decorare, per raggruppare o per dare enfasi.",
+      "**Don't** usare sfumature, bagliori, sfocature o ombre: in egui ogni effetto è un riempimento pieno o un contorno.",
+      "**Don't** mostrare un numero, una soglia o un obiettivo che la scheda non conosce e G-Controller non calcola da dati veri.",
+      "**Don't** mettere etichette in maiuscoletto sopra i titoli dei pannelli come occhiello."
+    ]
+  }
+}

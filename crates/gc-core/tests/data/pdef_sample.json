@@ -1,0 +1,37 @@
+{
+  "BATT_": {
+    "BATT_FS_LOW_ACT": {
+      "Description": "What action the vehicle should perform if it hits a low battery failsafe",
+      "DisplayName": "Low battery failsafe action",
+      "User": "Standard",
+      "Values": {"0": "Warn only", "1": "Land", "2": "RTL", "3": "SmartRTL or RTL"}
+    },
+    "BATT_LOW_VOLT": {
+      "Description": "Battery voltage that triggers a low battery failsafe",
+      "DisplayName": "Low battery voltage",
+      "Increment": "0.1",
+      "Units": "V",
+      "Range": {"low": "0", "high": "100"}
+    }
+  },
+  "Copter": {
+    "FRAME_CLASS": {
+      "Description": "Controls major frame class for multicopter",
+      "DisplayName": "Frame Class",
+      "RebootRequired": "True",
+      "Values": {"0": "Undefined", "1": "Quad"}
+    },
+    "LOG_BITMASK": {
+      "Description": "Bitmap of what log types to enable",
+      "DisplayName": "Log bitmask",
+      "Bitmask": {"0": "ATTITUDE_FAST", "2": "IMU"}
+    },
+    "NUMERIC_ONE": {
+      "Description": "Numbers instead of strings",
+      "DisplayName": "Numeric",
+      "Increment": 0.5,
+      "Range": {"low": 1, "high": 2},
+      "RebootRequired": true
+    }
+  }
+}

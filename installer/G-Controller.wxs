@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Installatore di G-Controller (WiX 5), per tutto il computer: chiede i diritti
+  di amministratore. Si costruisce con build-msi.cmd (vedi README.md); le
+  finestre sono in Interfaccia.wxs.
+
+  Aggiornamento: una MSI piu' nuova, o ricostruita con la stessa versione (ogni
+  costruzione ha un ProductCode nuovo), lanciata sopra un'installazione esistente
+  la riconosce dall'UpgradeCode, installa i file nuovi nella stessa cartella e poi
+  toglie la versione vecchia. Rilanciare la stessa identica MSI apre invece
+  "Ripara / Rimuovi". L'UpgradeCode non cambia mai.
+
+  Componenti e Guid (regole dei componenti di Windows Installer), rispetto
+  all'ultima versione distribuita. La versione vecchia si toglie DOPO aver
+  installato la nuova (afterInstallExecute): un suo componente il cui Guid la nuova
+  non ha piu' viene rimosso con tutte le sue risorse, anche quelle che la nuova ha
+  appena messo con lo stesso nome nella stessa cartella. Per Programma vorrebbe
+  dire cancellare il gc-app.exe nuovo e, con RemoveRegistryKey, tutta
+  HKLM\Software\G-Controller. Quindi:
+  - un componente esistente non cambia: stesso Guid e stesse risorse. Un file che
+    cambia solo contenuto (gc-app.exe ricostruito: stesso nome, byte nuovi) tiene
+    il Guid, proprio perche' con un Guid nuovo la rimozione del vecchio
+    cancellerebbe l'exe appena installato;
+  - le risorse nuove vanno in un componente nuovo, con un Guid nuovo;
+  - se le risorse di un componente esistente devono cambiare, il componente prende
+    un Guid nuovo E ogni sua risorsa un nome o una cartella nuovi, cosi' la
+    rimozione del vecchio non tocca niente del nuovo; oppure quella versione toglie
+    la vecchia prima di installare la nuova (MajorUpgrade Schedule=
+    "afterInstallValidate"), e allora le regole dei componenti non contano. Qui il
+    predefinito e' afterInstallExecute: i componenti in comune non vengono mai
+    tolti e reinstallati, restano installati per tutto l'aggiornamento (anche se,
+    con REINSTALLMODE=amus, la versione nuova ne riscrive comunque tutti i file,
+    i valori di registro e i collegamenti).
+  Le impostazioni dell'utente (%APPDATA%\G-Controller, scritte da eframe) non
+  appartengono all'installatore: restano all'aggiornamento e alla disinstallazione.
+  Li' c'e' anche la chiave ArcGIS delle mappe, se salvata (data\arcgis-key.dpapi,
+  cifrata con la DPAPI per l'utente, scritta da G-Controller): resta anche lei. Si
+  toglie con "Rimuovi la chiave" (Impostazioni, Mappe) o cancellando il file.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="G-Controller"
+           Manufacturer="G-Controller"
+           Version="$(var.Version)"
+           UpgradeCode="7F4B1676-ED1B-4B4C-9F6F-5B2A88ACDAD2"
+           Scope="perMachine"
+           Compressed="yes">
+    <SummaryInformation Description="!(loc.PackageDescription)" />
+    <MajorUpgrade Schedule="afterInstallExecute" AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="!(loc.Downgrade)" />
+    <!-- "a": i file si sostituiscono sempre, anche quando una MSI ricostruita con
+         la stessa versione porta un gc-app.exe con lo stesso numero di versione -->
+    <Property Id="REINSTALLMODE" Value="amus" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Prima di controllare i file in uso l'installatore chiude G-Controller da se',
+         ma solo le copie avviate dalla cartella installata (non, per esempio, quella
+         di sviluppo in target\release): chiede a ognuna di chiudere la finestra
+         (salva le impostazioni), aspetta fino a 10 secondi che escano e chiude a
+         forza solo quelle ancora aperte; dopo una chiusura forzata aspetta altri 3
+         secondi, senza i quali il controllo dei file in uso di InstallValidate si
+         ferma per 30-56 secondi (vedi README.md). Se nessuna copia e' aperta non
+         aspetta e non scrive nulla nel log. Cosi' non serve la finestra del Restart
+         Manager, che quindi e' spenta.
+         La cartella la legge lo script stesso da HKLM\Software\G-Controller\InstallDir
+         (lo stesso valore da cui la ritrova l'aggiornamento) e l'azione parte solo se
+         quel valore c'e': nel testo di PowerShell non entra nessuna proprieta' che
+         l'utente possa scegliere, cosi' un nome di cartella con $, ` o $( ) resta un
+         nome e non diventa codice. Lo script sta in GcCloseScript, che Windows
+         Installer inserisce cosi' com'e', perche' la colonna della riga di comando ha
+         al massimo 255 caratteri (verifica ICE03). -->
+    <Property Id="MSIRESTARTMANAGERCONTROL" Value="Disable" />
+    <Property Id="SAVEDINSTALLDIR">
+      <RegistrySearch Id="CartellaInstallata" Root="HKLM" Key="Software\G-Controller" Name="InstallDir"
+                      Type="raw" Bitness="always64" />
+    </Property>
+    <Property Id="GcCloseScript" Value="$exe = Join-Path (Get-ItemPropertyValue -Path 'HKLM:\Software\G-Controller' -Name InstallDir) 'gc-app.exe'; $p = @(Get-Process -Name gc-app -ErrorAction Ignore | Where-Object Path -EQ $exe); $p | ForEach-Object CloseMainWindow | Out-Null; $p | Wait-Process -Timeout 10 -ErrorAction Ignore; $f = @($p | Where-Object HasExited -EQ $false); $f | Stop-Process -Force -ErrorAction Ignore; $f | Wait-Process -Timeout 10 -ErrorAction Ignore; Start-Sleep -Seconds (3 * $f.Count)" />
+    <SetProperty Id="WixQuietExecCmdLine" Sequence="execute" Before="ChiudiGController"
+                 Value='"[System64Folder]WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -NonInteractive -InputFormat None -Command "[GcCloseScript]"' />
+    <CustomAction Id="ChiudiGController" BinaryRef="Wix4UtilCA_X64" DllEntry="WixQuietExec"
+                  Execute="immediate" Return="ignore" />
+    <InstallExecuteSequence>
+      <Custom Action="ChiudiGController" Before="InstallValidate"
+              Condition="(WIX_UPGRADE_DETECTED OR Installed) AND SAVEDINSTALLDIR" />
+    </InstallExecuteSequence>
+
+    <Icon Id="GController.ico" SourceFile="assets\icon\g-controller.ico" />
+    <Property Id="ARPPRODUCTICON" Value="GController.ico" />
+    <!-- niente "Modifica" in Installazione applicazioni: non ci sono funzionalita' da scegliere -->
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" />
+
+    <!-- La cartella scelta alla prima installazione: un aggiornamento la ritrova qui.
+         Sicura perche' arrivi al server anche quando l'installazione chiede le
+         credenziali di un altro utente amministratore. -->
+    <Property Id="INSTALLFOLDER" Secure="yes">
+      <RegistrySearch Id="CartellaScelta" Root="HKLM" Key="Software\G-Controller" Name="InstallDir"
+                      Type="raw" Bitness="always64" />
+    </Property>
+
+    <!-- Collegamento sul desktop: "1" si', "0" no. Si sceglie alla prima installazione
+         con la casella della finestra della cartella (o DESKTOPSHORTCUT=0 dalla riga di
+         comando) e si ricorda accanto alla cartella; dopo vale la scelta salvata:
+         aggiornamenti e riparazioni la rileggono dal registro, anche se la riga di
+         comando dice altro. La casella lavora su DesktopShortcutBox e
+         "Avanti" ne copia lo stato qui come "1" o "0": una proprieta' pubblica
+         cancellata dalla casella tornerebbe al valore predefinito nel server. -->
+    <Property Id="DESKTOPSHORTCUT" Value="1" Secure="yes">
+      <RegistrySearch Id="SceltaDesktop" Root="HKLM" Key="Software\G-Controller" Name="DesktopShortcut"
+                      Type="raw" Bitness="always64" />
+    </Property>
+    <SetProperty Id="DesktopShortcutBox" Value="1" Sequence="ui" After="AppSearch"
+                 Condition="DESKTOPSHORTCUT = &quot;1&quot;" />
+
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+    <UIRef Id="GControllerUI" />
+    <WixVariable Id="WixUILicenseRtf" Value="installer\licenza.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="assets\icon\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="assets\icon\dialog.bmp" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="G-Controller" />
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="Programma" Title="G-Controller" Level="1" AllowAbsent="no">
+      <Component Id="Programma" Directory="INSTALLFOLDER" Guid="104C9735-1DDC-4913-A06C-FB5F15754834">
+        <File Id="GcAppExe" Source="target\release\gc-app.exe" KeyPath="yes" />
+        <RegistryValue Root="HKLM" Key="Software\G-Controller" Name="InstallDir" Type="string"
+                       Value="[INSTALLFOLDER]" />
+        <RemoveRegistryKey Root="HKLM" Key="Software\G-Controller" Action="removeOnUninstall" />
+      </Component>
+      <!-- La scelta del collegamento sul desktop, in un componente a se': quando dovra'
+           cambiare, non tocchera' Programma, il componente dell'eseguibile. -->
+      <Component Id="SceltaCollegamentoDesktop" Directory="INSTALLFOLDER" Guid="820B1F95-CB5B-498E-874A-A87B82F4D5B4">
+        <RegistryValue Root="HKLM" Key="Software\G-Controller" Name="DesktopShortcut" Type="string"
+                       Value="[DESKTOPSHORTCUT]" KeyPath="yes" />
+      </Component>
+      <!-- I caratteri sono dentro gc-app.exe: la loro licenza OFL li accompagna. -->
+      <Component Id="LicenzaBarlow" Directory="INSTALLFOLDER" Guid="28BDECB3-0C03-46C4-A906-60D6BE1F0A87">
+        <File Id="OflBarlow" Source="crates\gc-app\assets\fonts\OFL-Barlow.txt" KeyPath="yes" />
+      </Component>
+      <Component Id="LicenzaJetBrainsMono" Directory="INSTALLFOLDER" Guid="30D9E1C6-3C14-4334-A634-E330886D8E90">
+        <File Id="OflJetBrainsMono" Source="crates\gc-app\assets\fonts\OFL-JetBrainsMono.txt" KeyPath="yes" />
+      </Component>
+      <!-- I crate Rust dentro gc-app.exe, con le loro licenze: il file lo scrive
+           installer\terze_parti.py dai dati locali di cargo. Componente nuovo, con un
+           Guid suo (regole dei componenti qui sopra). -->
+      <Component Id="LicenzeTerzeParti" Directory="INSTALLFOLDER" Guid="776BC7D6-CC97-48BD-94FD-71E2198A7FDA">
+        <File Id="LicenzeTerzeParti" Source="installer\Licenze-terze-parti.txt" KeyPath="yes" />
+      </Component>
+      <!-- SDL3.dll (lettura del joypad) con la sua licenza zlib, nella cartella del
+           programma: la licenza e' anche in licenza.rtf. Componenti nuovi, con Guid
+           suoi (regole dei componenti qui sopra); i file vengono da vendor\sdl3. -->
+      <Component Id="Sdl3" Directory="INSTALLFOLDER" Guid="CB11A8C8-7F94-4D72-B49E-4FFAC5B1E02C">
+        <File Id="Sdl3Dll" Source="vendor\sdl3\SDL3.dll" KeyPath="yes" />
+      </Component>
+      <Component Id="LicenzaSdl3" Directory="INSTALLFOLDER" Guid="91C77C9A-5EA8-4601-988F-018424682949">
+        <File Id="LicenzaSdl3" Source="vendor\sdl3\LICENSE.txt" Name="LICENSE-SDL3.txt" KeyPath="yes" />
+      </Component>
+      <!-- I collegamenti hanno come KeyPath un valore in HKCU dell'utente che installa,
+           come vogliono le verifiche ICE38/ICE43/ICE57 per i collegamenti non
+           pubblicizzati. La disinstallazione toglie i collegamenti per tutti, ma questi
+           valori solo nel profilo di chi disinstalla: se e' un altro amministratore,
+           HKCU\Software\G-Controller di chi aveva installato resta (due numeri). -->
+      <Component Id="MenuStart" Directory="ProgramMenuFolder" Guid="A047FDD8-57DE-4615-B9B7-3A8726EAFFCD">
+        <Shortcut Id="MenuStart" Name="G-Controller" Description="!(loc.ShortcutDescription)"
+                  Target="[INSTALLFOLDER]gc-app.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\G-Controller" Name="MenuStart" Type="integer"
+                       Value="1" KeyPath="yes" />
+        <RemoveRegistryKey Root="HKCU" Key="Software\G-Controller" Action="removeOnUninstall" />
+      </Component>
+      <Component Id="Desktop" Directory="DesktopFolder" Guid="B9EFEFC2-8FEF-4C63-A060-4689AE0AB7AB"
+                 Condition="DESKTOPSHORTCUT = &quot;1&quot;">
+        <Shortcut Id="Desktop" Name="G-Controller" Description="!(loc.ShortcutDescription)"
+                  Target="[INSTALLFOLDER]gc-app.exe" WorkingDirectory="INSTALLFOLDER" />
+        <RegistryValue Root="HKCU" Key="Software\G-Controller" Name="Desktop" Type="integer"
+                       Value="1" KeyPath="yes" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>
