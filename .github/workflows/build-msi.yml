@@ -21,7 +21,7 @@ jobs:
     outputs:
       n: ${{ steps.n.outputs.n }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - id: n
         run: |
           t=$(grep -rE '^\s*#\[test\]' crates | wc -l)
@@ -35,7 +35,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Rust stable (x86_64-pc-windows-msvc)
         uses: dtolnay/rust-toolchain@stable
@@ -68,7 +68,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Rust stable (x86_64-pc-windows-msvc)
         uses: dtolnay/rust-toolchain@stable
@@ -80,11 +80,11 @@ jobs:
         with:
           key: msi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: "8.0.x"
 
@@ -112,7 +112,7 @@ jobs:
         run: installer\build-msi.cmd
 
       - name: Carica l'MSI
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: G-Controller-${{ steps.ver.outputs.version }}
           path: installer/G-Controller-${{ steps.ver.outputs.version }}.msi
