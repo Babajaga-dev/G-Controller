@@ -53,8 +53,7 @@ fn main() {
         profile.join("examples"),
     ] {
         // In una costruzione da zero `deps` ed `examples` possono non esserci ancora.
-        fs::create_dir_all(&dir)
-            .unwrap_or_else(|e| panic!("{} non creata: {e}", dir.display()));
+        fs::create_dir_all(&dir).unwrap_or_else(|e| panic!("{} non creata: {e}", dir.display()));
         let dest = dir.join("SDL3.dll");
         let identical = dll_copy::same_bytes(&dll, &dest).unwrap_or_else(|e| {
             panic!(
