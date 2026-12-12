@@ -14,7 +14,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Conta i test che `cargo test` lancia (#[test] meno quelli #[ignore]), per il nome
+  # del job delle prove.
+  conta:
+    runs-on: ubuntu-latest
+    outputs:
+      n: ${{ steps.n.outputs.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: n
+        run: |
+          t=$(grep -rE '^\s*#\[test\]' crates | wc -l)
+          i=$(grep -rE '^\s*#\[ignore' crates | wc -l)
+          echo "n=$((t - i))" >> "$GITHUB_OUTPUT"
+          echo "Test: $t, ignorati: $i, lanciati: $((t - i))"
+
   prove:
+    name: ${{ needs.conta.outputs.n }} host tests
+    needs: conta
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
