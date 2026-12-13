@@ -43,7 +43,7 @@ use gc_core::pilot::safety::{
 use gc_core::pilot::{
     Action, Activation, CommandResult, FlightMode, Gesture, Intent, Interruption, ManualControl,
     PadAxis, PadButton, PadHealth, Refusal, VehicleCommand, ECHO_STABLE, ECHO_STILL_US,
-    GUIDED_MODE, LIFE_SILENCE, READ_PERIOD, SEND_PERIOD,
+    GUIDED_MODE, LIFE_SILENCE, PAD_HICCUP_GRACE, READ_PERIOD, SEND_PERIOD,
 };
 use gc_core::sim::{joypad_params, FakeVehicle};
 use gc_core::stepped::{SteppedNet, NET_STEP};
@@ -65,6 +65,9 @@ const RESUME_HOLD: Duration = Duration::from_millis(1100);
 const KILL_HOLD: Duration = Duration::from_millis(1100);
 /// Il Loiter della perdita parte entro questo tempo dalla perdita (piano, task 18).
 const LOITER_WITHIN: Duration = Duration::from_millis(250);
+/// Con il joypad muto o il lettore fermo il Loiter aspetta anche il singhiozzo tollerato
+/// (`PAD_HICCUP_GRACE`, scelta del proprietario del 13/12/2026).
+const SILENT_LOITER_WITHIN: Duration = LOITER_WITHIN.saturating_add(PAD_HICCUP_GRACE);
 /// Una caduta del collegamento più lunga della ripresa (2 s), che toglie la conferma
 /// dell'identità, e più corta di `KILL_RESEND_MAX_AGE`.
 const SHORT_DROP: Duration = Duration::from_millis(2200);
@@ -889,7 +892,11 @@ fn loss_in_flight(gps_fix: u8, fallback: f32) {
         SafetyState::Lost { since } => Some(since),
         _ => None,
     });
-    assert!(since - t0 <= LOITER_WITHIN, "Loiter dopo {:?}", since - t0);
+    assert!(
+        since - t0 <= SILENT_LOITER_WITHIN,
+        "Loiter dopo {:?}",
+        since - t0
+    );
     let sent_at_loss = manual_base(&rig);
     let mut ticks = 0u64;
     let (at, kind) = loop {
@@ -1083,9 +1090,36 @@ fn reader_stall_is_a_loss() {
     rig.vehicle.set_flying(true);
     rig.pilot
         .slot()
-        .stall_at_virtual(rig.now(), Duration::from_millis(300));
+        .stall_at_virtual(rig.now(), Duration::from_millis(300) + PAD_HICCUP_GRACE);
     rig.status_until("perso", |s| matches!(s.state, SafetyState::Lost { .. }));
     rig.first("Loiter", || rig.modes(LOITER) > 0);
+    rig.stop();
+}
+
+/// Un lettore fermo per meno di `PAD_HICCUP_GRACE` (un singhiozzo del PC) non è una
+/// perdita: nessun Loiter, nessun disarmo, e il comando torna da solo.
+#[test]
+fn a_short_reader_stall_is_not_a_loss() {
+    let rig = Rig::start(Setup::flight());
+    rig.arm();
+    rig.vehicle.set_flying(true);
+    rig.status_until("al comando", |s| s.state == SafetyState::Command);
+    rig.pilot
+        .slot()
+        .stall_at_virtual(rig.now(), Duration::from_millis(300));
+    let end = rig.now() + Duration::from_millis(1500);
+    while rig.now() < end {
+        rig.step();
+        let s = rig.pilot.status();
+        assert!(
+            matches!(s.state, SafetyState::Command | SafetyState::Ramp { .. }),
+            "{:?}",
+            s.state
+        );
+    }
+    assert_eq!(rig.modes(LOITER), 0, "nessun Loiter");
+    assert_eq!(plain_disarms(&rig), 0, "nessun disarmo");
+    rig.status_until("comando ripreso", |s| s.state == SafetyState::Command);
     rig.stop();
 }
 

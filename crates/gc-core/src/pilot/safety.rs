@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 use super::{
     returning, Action, Activation, AuxPosition, CommandId, CommandResult, FlightMode, Intent,
     Interruption, ManualControl, PadHealth, VehicleCommand, ARM_PENDING, FALLBACK_AFTER,
-    FALLBACK_RETRY, GUIDED_MODE, NOT_REPEATED, PILOT_MODES, RESUME_RAMP, RUMBLE_EVERY,
-    TAKEOFF_GUIDED_WAIT,
+    FALLBACK_RETRY, GUIDED_MODE, NOT_REPEATED, PAD_HICCUP_GRACE, PILOT_MODES, RESUME_RAMP,
+    RUMBLE_EVERY, TAKEOFF_GUIDED_WAIT,
 };
 use crate::flight::actions::{ground_unknown_words, on_ground, takeoff_alt};
 
@@ -178,6 +178,8 @@ pub struct Supervisor {
     planned: Option<FallbackKind>,
     /// Il decollo chiesto dalla schermata di volo, fra Guided e NAV_TAKEOFF.
     takeoff: Option<ScreenTakeoff>,
+    /// L'inizio del singhiozzo del joypad in corso in Comando o Rampa (`PAD_HICCUP_GRACE`).
+    hiccup: Option<Instant>,
 }
 
 /// Un decollo dallo schermo in corso: il Guided mandato (`guided`) con l'istante
@@ -454,6 +456,7 @@ impl Supervisor {
             last_rumble: None,
             planned: None,
             takeoff: None,
+            hiccup: None,
         }
     }
 
@@ -1119,6 +1122,7 @@ impl Supervisor {
         self.loiter_id = None;
         self.arm_pending = None;
         self.takeoff = None;
+        self.hiccup = None;
     }
 
     // «Riprendi il comando»: solo da AwaitResume, a joypad vivo e con le levette al centro.
@@ -1185,8 +1189,29 @@ impl Supervisor {
     // Passo 4: la salute del joypad.
     fn follow_health(&mut self, i: &SafetyInputs, out: &mut SafetyOutput) {
         let alive = i.health == PadHealth::Alive;
+        if !matches!(self.state, SafetyState::Command | SafetyState::Ramp { .. }) {
+            self.hiccup = None;
+        }
         match self.state {
-            SafetyState::Command | SafetyState::Ramp { .. } if !alive => self.enter_lost(i, out),
+            SafetyState::Command | SafetyState::Ramp { .. } if !alive => {
+                // Un singhiozzo (fotografia vecchia o muta) entro `PAD_HICCUP_GRACE` non è
+                // una perdita: flusso neutro e si aspetta (`stream`).
+                // Solo in volo con il joypad attivato per il volo: a terra (e al banco, che
+                // misura la perdita) il disarmo subito non costa niente.
+                let hiccup = matches!(i.health, PadHealth::Stale | PadHealth::Silent)
+                    && self.activation == Some(Activation::Flight)
+                    && i.vehicle.on_ground() != Some(true);
+                let since = *self.hiccup.get_or_insert(i.now);
+                if !hiccup || i.now.saturating_duration_since(since) >= PAD_HICCUP_GRACE {
+                    self.hiccup = None;
+                    self.enter_lost(i, out);
+                }
+            }
+            SafetyState::Command | SafetyState::Ramp { .. } if self.hiccup.is_some() => {
+                // Il joypad è tornato da solo: il comando riparte dal neutro con la rampa.
+                self.hiccup = None;
+                self.state = SafetyState::Ramp { start: i.now };
+            }
             // In Pronto con lo stato ignoto (anche dopo un Arm) la scheda può essere armata.
             SafetyState::Ready if !alive && i.vehicle.armed != Some(false) => {
                 self.enter_lost(i, out)
@@ -1429,6 +1454,10 @@ impl Supervisor {
                     ManualControl::NEUTRAL
                 }),
             },
+            // Durante un singhiozzo del joypad (`PAD_HICCUP_GRACE`) le levette sono vecchie.
+            SafetyState::Command | SafetyState::Ramp { .. } if !alive => {
+                Some(ManualControl::NEUTRAL)
+            }
             SafetyState::Command => Some(i.shaped),
             SafetyState::Lost { .. }
             | SafetyState::Fallback { .. }
@@ -1642,7 +1671,8 @@ mod tests {
         s
     }
 
-    /// Porta il supervisore in `Lost` a t0 = base con il joypad muto.
+    /// Porta il supervisore in `Lost` a t0 = base con il joypad scollegato (una perdita
+    /// che non aspetta `PAD_HICCUP_GRACE`).
     fn lost(base: Instant, mode: Option<u32>) -> (Supervisor, SafetyOutput) {
         let mut s = command(base);
         let o = lost_case(base, 0, mode).run(&mut s);
@@ -1653,7 +1683,7 @@ mod tests {
         Case::at(base, ms)
             .armed(Some(true))
             .mode(mode)
-            .health(PadHealth::Silent)
+            .health(PadHealth::Disconnected)
     }
 
     /// Joypad di nuovo vivo, scheda armata in Loiter.
@@ -2917,7 +2947,7 @@ mod tests {
         let base = Instant::now();
         let mut s = awaiting(base);
         back(base, 1020).action(Action::Resume).run(&mut s);
-        let o = back(base, 1100).health(PadHealth::Stale).run(&mut s);
+        let o = back(base, 1100).health(PadHealth::Disconnected).run(&mut s);
         assert_eq!(
             *s.state(),
             SafetyState::Lost {
@@ -3467,14 +3497,145 @@ mod tests {
     }
 
     #[test]
-    fn stale_snapshot_is_a_loss() {
+    fn a_short_hiccup_is_not_a_loss_and_the_command_comes_back_with_the_ramp() {
         let base = Instant::now();
-        for health in [
-            PadHealth::Stale,
-            PadHealth::Silent,
-            PadHealth::Disconnected,
-            PadHealth::Absent,
-        ] {
+        for health in [PadHealth::Stale, PadHealth::Silent] {
+            let mut s = command(base);
+            let o = Case::at(base, 20)
+                .armed(Some(true))
+                .ground(Some(false))
+                .health(health)
+                .run(&mut s);
+            assert_eq!(*s.state(), SafetyState::Command, "{health:?}");
+            assert_eq!(o.manual, Some(ManualControl::NEUTRAL), "{health:?}");
+            assert!(o.commands.is_empty(), "{health:?}");
+            assert!(!o.rumble, "{health:?}");
+            let o = Case::at(base, 400)
+                .armed(Some(true))
+                .ground(Some(false))
+                .health(health)
+                .run(&mut s);
+            assert_eq!(*s.state(), SafetyState::Command, "{health:?}");
+            assert!(o.commands.is_empty(), "{health:?}");
+            Case::at(base, 450)
+                .armed(Some(true))
+                .ground(Some(false))
+                .run(&mut s);
+            assert_eq!(
+                *s.state(),
+                SafetyState::Ramp {
+                    start: base + Duration::from_millis(450)
+                },
+                "{health:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_hiccup_longer_than_the_grace_is_a_loss() {
+        let base = Instant::now();
+        for health in [PadHealth::Stale, PadHealth::Silent] {
+            let mut s = command(base);
+            Case::at(base, 20)
+                .armed(Some(true))
+                .ground(Some(false))
+                .health(health)
+                .run(&mut s);
+            let end = 20 + PAD_HICCUP_GRACE.as_millis() as u64;
+            let o = Case::at(base, end)
+                .armed(Some(true))
+                .ground(Some(false))
+                .mode(Some(2))
+                .health(health)
+                .run(&mut s);
+            assert_eq!(
+                *s.state(),
+                SafetyState::Lost {
+                    since: base + Duration::from_millis(end)
+                },
+                "{health:?}"
+            );
+            assert_eq!(
+                cmds(&o),
+                vec![
+                    VehicleCommand::SetMode(FlightMode::Loiter),
+                    VehicleCommand::Disarm
+                ],
+                "{health:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_hiccup_that_turns_into_a_disconnection_is_a_loss_at_once() {
+        let base = Instant::now();
+        let mut s = command(base);
+        Case::at(base, 20)
+            .armed(Some(true))
+            .ground(Some(false))
+            .health(PadHealth::Stale)
+            .run(&mut s);
+        Case::at(base, 40)
+            .armed(Some(true))
+            .ground(Some(false))
+            .health(PadHealth::Disconnected)
+            .run(&mut s);
+        assert_eq!(
+            *s.state(),
+            SafetyState::Lost {
+                since: base + Duration::from_millis(40)
+            }
+        );
+    }
+
+    #[test]
+    fn a_new_hiccup_after_the_pad_came_back_gets_the_whole_grace() {
+        let base = Instant::now();
+        let mut s = command(base);
+        let stale = |ms| {
+            Case::at(base, ms)
+                .armed(Some(true))
+                .ground(Some(false))
+                .health(PadHealth::Stale)
+        };
+        stale(20).run(&mut s);
+        Case::at(base, 400)
+            .armed(Some(true))
+            .ground(Some(false))
+            .run(&mut s);
+        stale(600).run(&mut s);
+        stale(1000).run(&mut s);
+        assert!(
+            matches!(s.state(), SafetyState::Command | SafetyState::Ramp { .. }),
+            "{:?}",
+            s.state()
+        );
+    }
+
+    #[test]
+    fn on_the_ground_a_stale_or_silent_pad_is_still_a_loss_at_once() {
+        let base = Instant::now();
+        for health in [PadHealth::Stale, PadHealth::Silent] {
+            let mut s = command(base);
+            Case::at(base, 20)
+                .armed(Some(true))
+                .ground(Some(true))
+                .health(health)
+                .run(&mut s);
+            assert_eq!(
+                *s.state(),
+                SafetyState::Lost {
+                    since: base + Duration::from_millis(20)
+                },
+                "{health:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_disconnected_or_absent_pad_is_a_loss_at_once() {
+        let base = Instant::now();
+        for health in [PadHealth::Disconnected, PadHealth::Absent] {
             let mut s = command(base);
             Case::at(base, 20)
                 .armed(Some(true))

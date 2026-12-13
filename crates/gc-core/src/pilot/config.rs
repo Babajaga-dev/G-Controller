@@ -2246,11 +2246,12 @@ mod tests {
     /// rifatta. Il passo 2 che scarta il tentativo rifiutato per motivi non di una levetta
     /// (09/12/2026) porta la 16: anche una prova salvata con la 15 va rifatta. Il disarmo
     /// automatico contato solo con la salita sotto il centro (10/12/2026) porta la 17: anche
-    /// una prova salvata con la 16 va rifatta.
+    /// una prova salvata con la 16 va rifatta. Il singhiozzo del joypad tollerato in volo
+    /// (13/12/2026) porta la 18: anche una prova salvata con la 17 va rifatta.
     #[test]
     fn a_bench_pass_saved_with_an_older_revision_must_be_redone() {
-        assert_eq!(SAFETY_REVISION, 17);
-        for old in [9, 10, 11, 12, 13, 14, 15, 16] {
+        assert_eq!(SAFETY_REVISION, 18);
+        for old in [9, 10, 11, 12, 13, 14, 15, 16, 17] {
             let mut c = provata(G1);
             if let Some(p) = c.bench.as_mut() {
                 p.safety_revision = old;
