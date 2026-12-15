@@ -29,6 +29,14 @@ pub const READ_PERIOD: Duration = Duration::from_millis(5);
 pub const SNAPSHOT_MAX_AGE: Duration = Duration::from_millis(100);
 /// Silenzio massimo del segnale di vita del joypad.
 pub const LIFE_SILENCE: Duration = Duration::from_millis(150);
+/// Tolleranza di un singhiozzo del joypad in comando, in volo e con il joypad attivato per
+/// il volo (a terra e al banco la perdita resta immediata): una fotografia vecchia o muta
+/// (`PadHealth::Stale`, `PadHealth::Silent`) che torna viva entro questo tempo non è una
+/// perdita. Intanto il flusso è neutro, e al ritorno il comando riparte con la rampa
+/// (`RESUME_RAMP`); oltre, la procedura di perdita. Uno scollegamento vero
+/// (`PadHealth::Disconnected`, `PadHealth::Absent`) non aspetta. Scelta del proprietario
+/// (13/12/2026): un blocco di 100 ms del PC faceva partire Loiter e poi RTL.
+pub const PAD_HICCUP_GRACE: Duration = Duration::from_millis(500);
 /// Durata minima dello scollegamento nella fotografia: anche se il joypad torna subito, il
 /// pilota (50 Hz) vede sempre la perdita.
 pub const DISCONNECT_HOLD: Duration = Duration::from_millis(200);
@@ -287,7 +295,14 @@ pub const CAPTURE_TIMEOUT: Duration = Duration::from_secs(5);
 ///   l'interblocco o l'arresto d'emergenza il conteggio resta quello della revisione 15. Il
 ///   simulatore segue la scheda: a terra in AltHold e Loiter non si disarma da solo con la
 ///   salita al centro.
-pub const SAFETY_REVISION: u32 = 17;
+/// - 18: in volo, con il joypad attivato per il volo, un singhiozzo del joypad (fotografia
+///   vecchia o muta) più corto di `PAD_HICCUP_GRACE` non è una perdita: levette neutre
+///   intanto, poi il comando torna con la rampa (`RESUME_RAMP`), senza Loiter, disarmo né
+///   ripiego. Oltre, e subito per uno scollegamento, una mappa cambiata o gli override
+///   scartati, la procedura di perdita come prima. A terra e al banco non cambia niente.
+///   Richiesta del proprietario del 13/12/2026, dopo un blocco di circa 100 ms del PC nel
+///   simulatore che aveva fatto partire Loiter e poi RTL.
+pub const SAFETY_REVISION: u32 = 18;
 /// Modi di volo in cui il pilota può stare: AltHold, Loiter, PosHold.
 pub const PILOT_MODES: [u32; 3] = [2, 5, 16];
 /// Perdite di pacchetti, in percentuale, da cui il collegamento va in avviso.

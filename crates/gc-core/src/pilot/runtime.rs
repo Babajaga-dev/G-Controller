@@ -2209,9 +2209,10 @@ impl Pilot {
         };
 
         // Il joypad visto dal supervisore: perso anche quando la scheda scarta gli override
-        // o la mappa è cambiata.
+        // o la mappa è cambiata, subito come uno scollegamento (non un singhiozzo da
+        // aspettare, `PAD_HICCUP_GRACE`).
         let sup_health = if self.mapping_changed || self.overrides_cleared.is_some() {
-            PadHealth::Silent
+            PadHealth::Disconnected
         } else {
             pad.health
         };
